@@ -117,7 +117,7 @@ namespace Bombardo.Core
         {
             var args = frame.args;
             var str  = args.Head;
-            if (!str.IsString) throw new ArgumentException("Argument must be string!");
+            if (!str.IsString()) throw new ArgumentException("Argument must be string!");
             var list = BombardoLang.Parse((string)str.@string);
             eval.Return(list);
         }
@@ -126,7 +126,7 @@ namespace Bombardo.Core
         {
             var args   = frame.args;
             var symbol = args.Head;
-            if (!symbol.IsSymbol) throw new ArgumentException("Argument must be symbol!");
+            if (!symbol.IsSymbol()) throw new ArgumentException("Argument must be symbol!");
             eval.Return(Atom.CreateString(symbol.@string));
         }
 
@@ -134,7 +134,7 @@ namespace Bombardo.Core
         {
             var args   = frame.args;
             var symbol = args.Head;
-            if (!symbol.IsString) throw new ArgumentException("Argument must be string!");
+            if (!symbol.IsString()) throw new ArgumentException("Argument must be string!");
             eval.Return(Atom.CreateSymbol(symbol.@string));
         }
 
@@ -148,7 +148,7 @@ namespace Bombardo.Core
             var args    = frame.args;
             var ctx     = args?.Head;
             var context = frame.context.@context;
-            if (ctx != null && ctx.IsNative)
+            if (ctx != null && ctx.IsNative())
                 if (ctx.@object is Context other)
                     context = other;
             eval.Return(context?.parent?.self);

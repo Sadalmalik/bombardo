@@ -14,8 +14,6 @@ namespace Bombardo.Core
     //[StructLayout(LayoutKind.Explicit, Pack = 1)]
     public class Atom
     {
-        public static readonly string EMPTY_PAIR = "( )";
-
         //[FieldOffset(0)]
         public int @type;
 
@@ -42,60 +40,6 @@ namespace Bombardo.Core
             get => @pair.next;
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             set => @pair.next = value;
-        }
-
-        public bool IsEmpty
-        {
-            [MethodImpl(MethodImplOptions.AggressiveInlining)]
-            get => type == AtomType.Pair && pair.IsEmpty;
-        }
-
-        public bool IsPair
-        {
-            [MethodImpl(MethodImplOptions.AggressiveInlining)]
-            get => type == AtomType.Pair;
-        }
-
-        public bool IsSymbol
-        {
-            [MethodImpl(MethodImplOptions.AggressiveInlining)]
-            get => type == AtomType.Symbol;
-        }
-
-        public bool IsString
-        {
-            [MethodImpl(MethodImplOptions.AggressiveInlining)]
-            get => type == AtomType.String;
-        }
-
-        public bool IsBool
-        {
-            [MethodImpl(MethodImplOptions.AggressiveInlining)]
-            get => type == AtomType.Bool;
-        }
-
-        public bool IsNumber
-        {
-            [MethodImpl(MethodImplOptions.AggressiveInlining)]
-            get => type == AtomType.Number;
-        }
-
-        public bool IsFunction
-        {
-            [MethodImpl(MethodImplOptions.AggressiveInlining)]
-            get => type == AtomType.Function;
-        }
-
-        public bool IsContext
-        {
-            [MethodImpl(MethodImplOptions.AggressiveInlining)]
-            get => type == AtomType.Context;
-        }
-
-        public bool IsNative
-        {
-            [MethodImpl(MethodImplOptions.AggressiveInlining)]
-            get => type == AtomType.Native;
         }
 
         public Atom(int type)
@@ -303,7 +247,7 @@ namespace Bombardo.Core
                     if (!wrapped &&
                         @pair.atom == null &&
                         @pair.next == null)
-                        return Atom.EMPTY_PAIR;
+                        return Names.EMPTY_PAIR;
 
                     StringBuilder sb = new StringBuilder();
                     if (!wrapped) sb.Append("( ");

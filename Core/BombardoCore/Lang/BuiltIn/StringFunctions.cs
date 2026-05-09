@@ -61,7 +61,7 @@ namespace Bombardo.Core
         {
             Atom list = frame.args?.Head;
 
-            if (!list.IsPair)
+            if (!list.IsPair())
                 throw new ArgumentException("Argument must be list!");
 
             StringBuilder sb = new StringBuilder();
@@ -69,7 +69,7 @@ namespace Bombardo.Core
             {
                 Atom ch = iter.Head;
 
-                if (!ch.IsNumber)
+                if (!ch.IsNumber())
                     throw new ArgumentException("List must contains only numbers!");
 
                 sb.Append(ch.number.ToChar());
@@ -82,7 +82,7 @@ namespace Bombardo.Core
         {
             Atom str = frame.args?.Head;
 
-            if (!str.IsString)
+            if (!str.IsString())
                 throw new ArgumentException("Argument must be string!");
 
             char[] chars = str.@string.ToCharArray();
@@ -103,9 +103,9 @@ namespace Bombardo.Core
         {
             var (str, num) = StructureUtils.Split2(frame.args);
 
-            if (!str.IsString)
+            if (!str.IsString())
                 throw new ArgumentException("Argument must be string!");
-            if (!num.IsNumber)
+            if (!num.IsNumber())
                 throw new ArgumentException("Argument must be number!");
 
             int index = num.number.ToSInt();
@@ -116,7 +116,7 @@ namespace Bombardo.Core
         {
             Atom str = frame.args?.Head;
 
-            if (!str.IsString)
+            if (!str.IsString())
                 throw new ArgumentException("Argument must be string!");
 
             eval.Return(Atom.CreateNumber(str.@string.Length));
@@ -145,11 +145,11 @@ namespace Bombardo.Core
         {
             var (strArg, starts, length) = StructureUtils.Split3(frame.args);
 
-            if (!strArg.IsString)
+            if (!strArg.IsString())
                 throw new ArgumentException("first argument must be string!");
-            if (!starts.IsNumber)
+            if (!starts.IsNumber())
                 throw new ArgumentException("second argument must be string!");
-            if (!length.IsNumber)
+            if (!length.IsNumber())
                 throw new ArgumentException("third argument must be string!");
 
             string str = strArg.@string;
@@ -162,9 +162,9 @@ namespace Bombardo.Core
         {
             var (strArg, splits) = StructureUtils.Split2(frame.args);
 
-            if (!strArg.IsString)
+            if (!strArg.IsString())
                 throw new ArgumentException("first argument must be string!");
-            if (!splits.IsString)
+            if (!splits.IsString())
                 throw new ArgumentException("second argument must be string!");
 
             string   str  = strArg.@string;
@@ -183,11 +183,11 @@ namespace Bombardo.Core
         {
             var (strArg, subArg, newArg) = StructureUtils.Split3(frame.args);
 
-            if (!strArg.IsString)
+            if (!strArg.IsString())
                 throw new ArgumentException("first argument must be string!");
-            if (!subArg.IsString)
+            if (!subArg.IsString())
                 throw new ArgumentException("second argument must be string!");
-            if (!newArg.IsString)
+            if (!newArg.IsString())
                 throw new ArgumentException("third argument must be string!");
 
             string res =
@@ -202,9 +202,9 @@ namespace Bombardo.Core
         {
             var (pattern, text) = StructureUtils.Split2(frame.args);
 
-            if (!pattern.IsString)
+            if (!pattern.IsString())
                 throw new Exception("Pattern must be string!");
-            if (!text.IsString)
+            if (!text.IsString())
                 throw new Exception("Text must be string!");
 
             var result = Regex.Match(pattern.@string, text.@string);
@@ -216,9 +216,9 @@ namespace Bombardo.Core
         {
             var (strArg, subArg) = StructureUtils.Split2(frame.args);
 
-            if (!strArg.IsString)
+            if (!strArg.IsString())
                 throw new ArgumentException("first argument must be string!");
-            if (!subArg.IsString)
+            if (!subArg.IsString())
                 throw new ArgumentException("first argument must be string!");
 
             bool result = strArg.@string.StartsWith(subArg.@string);
@@ -230,9 +230,9 @@ namespace Bombardo.Core
         {
             var (strArg, subArg) = StructureUtils.Split2(frame.args);
 
-            if (!strArg.IsString)
+            if (!strArg.IsString())
                 throw new ArgumentException("first argument must be string!");
-            if (!subArg.IsString)
+            if (!subArg.IsString())
                 throw new ArgumentException("first argument must be string!");
 
             bool result = strArg.@string.EndsWith(subArg.@string);
@@ -244,9 +244,9 @@ namespace Bombardo.Core
         {
             var (strArg, subArg) = StructureUtils.Split2(frame.args);
 
-            if (!strArg.IsString)
+            if (!strArg.IsString())
                 throw new ArgumentException("first argument must be string!");
-            if (!subArg.IsString)
+            if (!subArg.IsString())
                 throw new ArgumentException("second argument must be string!");
 
             bool result = strArg.@string.Contains(subArg.@string);

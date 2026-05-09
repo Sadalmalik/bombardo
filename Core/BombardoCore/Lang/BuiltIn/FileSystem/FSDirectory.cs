@@ -31,7 +31,7 @@ namespace Bombardo.Core
         {
             var (path, pattern, mode) = StructureUtils.Split3(frame.args);
 
-            if (path == null || !path.IsString)
+            if (path == null || !path.IsString())
                 throw new ArgumentException("Path must be string!");
             var directory = path.@string;
 
@@ -56,7 +56,7 @@ namespace Bombardo.Core
         {
             var path = frame.args.Head;
 
-            if (path == null || !path.IsString)
+            if (path == null || !path.IsString())
                 throw new ArgumentException("Path must be string!");
 
             Directory.CreateDirectory(path.@string);
@@ -68,9 +68,9 @@ namespace Bombardo.Core
         {
             var (srcPath, dstPath) = StructureUtils.Split2(frame.args);
 
-            if (srcPath == null || !srcPath.IsString)
+            if (srcPath == null || !srcPath.IsString())
                 throw new ArgumentException("Source Path must be string!");
-            if (dstPath == null || !dstPath.IsString)
+            if (dstPath == null || !dstPath.IsString())
                 throw new ArgumentException("Destination Path must be string!");
 
             var src = srcPath.@string;
@@ -84,7 +84,7 @@ namespace Bombardo.Core
         {
             var path = frame.args.Head;
 
-            if (path == null || !path.IsString)
+            if (path == null || !path.IsString())
                 throw new ArgumentException("Path must be string!");
 
             var directoryPath = path.@string;

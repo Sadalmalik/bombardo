@@ -123,7 +123,7 @@ namespace Bombardo.Core
         {
             var atom = frame.args.Head;
 
-            if (!atom.IsNative)
+            if (!atom.IsNative())
                 throw new ArgumentException("Argument must be Interval!");
 
             var interval = atom.@object as Interval;

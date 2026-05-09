@@ -141,13 +141,13 @@ namespace Bombardo.Core
                 return;
             }
 
-            if (frame.expression.IsPair)
+            if (frame.expression.IsPair())
             {
                 frame.SetState(Atoms.STATE_EVAL_SEXP_HEAD);
                 return;
             }
 
-            if (frame.expression.IsSymbol)
+            if (frame.expression.IsSymbol())
             {
                 var  name = frame.expression.@string;
                 Atom value;
@@ -213,8 +213,7 @@ namespace Bombardo.Core
             }
 
             frame.function = TakeReturn();
-            if (frame.function == null ||
-                !frame.function.IsFunction)
+            if (frame.function == null || !frame.function.IsFunction())
             {
                 ErrorMessage = $"Head is not function: {frame.function} in {frame.expression.Stringify()}";
                 return;

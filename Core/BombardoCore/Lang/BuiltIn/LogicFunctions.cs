@@ -86,7 +86,7 @@ namespace Bombardo.Core.Lang
             if (eval.HaveReturn())
             {
                 var result = eval.TakeReturn();
-                if (!result.IsBool)
+                if (!result.IsBool())
                 {
                     throw new ArgumentException("Not all arguments are booleans!");
                 }
@@ -115,7 +115,7 @@ namespace Bombardo.Core.Lang
             if (eval.HaveReturn())
             {
                 var result = eval.TakeReturn();
-                if (!result.IsBool)
+                if (!result.IsBool())
                 {
                     throw new ArgumentException("Not all arguments are booleans!");
                 }

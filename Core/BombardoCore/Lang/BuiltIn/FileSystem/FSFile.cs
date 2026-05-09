@@ -42,7 +42,7 @@ namespace Bombardo.Core
         {
             var (path, fileMode, fileEncoding) = StructureUtils.Split3(frame.args);
 
-            if (path == null || !path.IsString)
+            if (path == null || !path.IsString())
                 throw new ArgumentException("Path must be string!");
             var file = path.@string;
 
@@ -72,7 +72,7 @@ namespace Bombardo.Core
         {
             var (path, fileMode, fileEncoding) = StructureUtils.Split3(frame.args);
 
-            if (path == null || !path.IsString)
+            if (path == null || !path.IsString())
                 throw new ArgumentException("Path must be string!");
             var file = path.@string;
 
@@ -102,11 +102,11 @@ namespace Bombardo.Core
         {
             var (stream, offset, mode) = StructureUtils.Split3(frame.args);
 
-            if (!stream.IsNative)
+            if (!stream.IsNative())
                 throw new ArgumentException("First argument must be Stream!");
-            if (!offset.IsNumber)
+            if (!offset.IsNumber())
                 throw new ArgumentException("Second argument must be number!");
-            if (offset != null && !offset.IsSymbol)
+            if (offset != null && !offset.IsSymbol())
                 throw new ArgumentException("Third argument must be symbol!");
             var seekMode = ArgUtils.GetEnum(mode, 3, SeekOrigin.Current);
 
@@ -178,9 +178,9 @@ namespace Bombardo.Core
         {
             var (srcPath, dstPath) = StructureUtils.Split2(frame.args);
 
-            if (srcPath == null || !srcPath.IsString)
+            if (srcPath == null || !srcPath.IsString())
                 throw new ArgumentException("Source Path must be string!");
-            if (dstPath == null || !dstPath.IsString)
+            if (dstPath == null || !dstPath.IsString())
                 throw new ArgumentException("Destination Path must be string!");
 
             File.Move(srcPath.@string, dstPath.@string);
@@ -192,7 +192,7 @@ namespace Bombardo.Core
         {
             var path = frame.args.Head;
 
-            if (path == null || !path.IsString)
+            if (path == null || !path.IsString())
                 throw new ArgumentException("Path must be string!");
 
             File.Delete(path.@string);

@@ -119,7 +119,7 @@ namespace Bombardo.Core
         {
             var path = frame.args.Head;
 
-            if (path == null || !path.IsString)
+            if (path == null || !path.IsString())
                 throw new ArgumentException("Path must be string!");
             var file = path.@string;
 
@@ -132,7 +132,7 @@ namespace Bombardo.Core
         {
             var path = frame.args.Head;
 
-            if (path == null || !path.IsString)
+            if (path == null || !path.IsString())
                 throw new ArgumentException("Path must be string!");
             var file = path.@string;
 
@@ -149,11 +149,11 @@ namespace Bombardo.Core
         {
             var (path, text) = StructureUtils.Split2(frame.args);
 
-            if (path == null || !path.IsString)
+            if (path == null || !path.IsString())
                 throw new ArgumentException("First argument must be string!");
             var file = path.@string;
 
-            if (text == null || !text.IsString)
+            if (text == null || !text.IsString())
                 throw new ArgumentException("Second argument must be string!");
             var data = text.@string;
 
@@ -166,18 +166,18 @@ namespace Bombardo.Core
         {
             var (path, list) = StructureUtils.Split2(frame.args);
 
-            if (path == null || !path.IsString)
+            if (path == null || !path.IsString())
                 throw new ArgumentException("First argument must be string!");
             var file = path.@string;
 
-            if (list == null || !list.IsPair)
+            if (list == null || !list.IsPair())
                 throw new ArgumentException("Second argument must be list of strings!");
 
             var lines = new List<string>();
             for (var iter = list; iter != null; iter = iter.Next)
             {
                 var line = iter.Head;
-                if (line == null || !line.IsString)
+                if (line == null || !line.IsString())
                     throw new ArgumentException("Second argument must be list of strings!");
                 lines.Add(line.@string);
             }
@@ -191,11 +191,11 @@ namespace Bombardo.Core
         {
             var (path, text) = StructureUtils.Split2(frame.args);
 
-            if (path == null || !path.IsString)
+            if (path == null || !path.IsString())
                 throw new ArgumentException("First argument must be string!");
             var file = path.@string;
 
-            if (text == null || !text.IsString)
+            if (text == null || !text.IsString())
                 throw new ArgumentException("Second argument must be string!");
             var data = text.@string;
 
@@ -208,18 +208,18 @@ namespace Bombardo.Core
         {
             var (path, list) = StructureUtils.Split2(frame.args);
 
-            if (path == null || !path.IsString)
+            if (path == null || !path.IsString())
                 throw new ArgumentException("First argument must be string!");
             var file = path.@string;
 
-            if (list == null || !list.IsPair)
+            if (list == null || !list.IsPair())
                 throw new ArgumentException("Second argument must be list of strings!");
 
             var lines = new List<string>();
             for (var iter = list; iter != null; iter = iter.Next)
             {
                 var line = iter.Head;
-                if (line == null || !line.IsString)
+                if (line == null || !line.IsString())
                     throw new ArgumentException("Second argument must be list of strings!");
                 lines.Add(line.@string);
             }

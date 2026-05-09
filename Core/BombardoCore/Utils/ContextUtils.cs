@@ -73,7 +73,7 @@ namespace Bombardo.Core
 
             Atom dict = context.Get(path[index]);
 
-            if (dict == null || !dict.IsContext)
+            if (dict == null || !dict.IsContext())
                 throw new BombardoException($"Atom '{path[index]}' in '{string.Join(".", path)}' is not table!");
 
             return Define(dict.context, value, path, index + 1);
@@ -88,7 +88,7 @@ namespace Bombardo.Core
 
             Atom dict = context.Get(path[index]);
 
-            if (dict == null || !dict.IsContext)
+            if (dict == null || !dict.IsContext())
                 throw new BombardoException($"Atom '{path[index]}' in '{string.Join(".", path)}' is not table!");
 
             return Undefine(dict.context, path, index + 1);
@@ -111,7 +111,7 @@ namespace Bombardo.Core
             {
                 Atom dict = context.Get(path[index]);
 
-                if (dict == null || !dict.IsContext)
+                if (dict == null || !dict.IsContext())
                     throw new BombardoException($"Atom '{path[index]}' in '{string.Join(".", path)}' is not table!");
 
                 return Set(dict.context, value, path, index + 1);
@@ -128,7 +128,7 @@ namespace Bombardo.Core
             {
                 Atom dict = context.Get(path[index]);
 
-                if (dict == null || !dict.IsContext)
+                if (dict == null || !dict.IsContext())
                     throw new BombardoException($"Atom '{path[index]}' in '{string.Join(".", path)}' is not table!");
 
                 return Get(dict.context, path, index + 1);
@@ -160,7 +160,7 @@ namespace Bombardo.Core
             var ctx = frame.context.context;
             if (context != null)
             {
-                if (!context.IsContext)
+                if (!context.IsContext())
                     throw new ArgumentException("Definition context must be context!");
                 ctx = context.context;
             }

@@ -75,17 +75,17 @@ namespace Bombardo.Core
         public void SetArgs(Atom args, Atom values)
         {
             if (args == null) return;
-            if (args.IsEmpty) return;
+            if (args.IsEmpty()) return;
             Atom keys = args;
             while (keys != null)
             {
-                if (keys.IsSymbol)
+                if (keys.IsSymbol())
                 {
                     Define(keys.@string, values);
                     break;
                 }
 
-                if (values != null && !values.IsPair)
+                if (values != null && !values.IsPair())
                 {
                     //  Skip invalid stuff
                     values = null;
@@ -94,9 +94,8 @@ namespace Bombardo.Core
                 Atom key = keys.Head;
                 if (key != null)
                 {
-                    if (!key.IsSymbol)
-                        throw new ArgumentException(
-                            string.Format("Argument name '{0}' must be symbol!", key.ToString()));
+                    if (!key.IsSymbol())
+                        throw new ArgumentException($"Argument name '{key}' must be symbol!");
 
                     Define(key.@string, values?.Head);
                 }
@@ -148,7 +147,7 @@ namespace Bombardo.Core
                     return;
                 }
 
-                if (pair.Value.IsContext)
+                if (pair.Value.IsContext())
                 {
                     sb.AppendLine($"{indent}{pair.Key}:");
                     atom.context.InternalDump(sb, indentSize + indentStep, indentStep);

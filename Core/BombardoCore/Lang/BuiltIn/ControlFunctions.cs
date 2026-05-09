@@ -147,7 +147,7 @@ namespace Bombardo.Core
                 }
 
                 var ctx = frame.context;
-                if (expression.IsContext)
+                if (expression.IsContext())
                 {
                     ctx        = expression;
                     expression = frame.args.Next.Head;
@@ -169,7 +169,7 @@ namespace Bombardo.Core
                 var ctx     = frame.context;
                 var context = expression.Head;
                 if (context != null &&
-                    context.IsContext)
+                    context.IsContext())
                 {
                     ctx        = context;
                     expression = expression.Next;
@@ -195,7 +195,7 @@ namespace Bombardo.Core
                     if (eval.HaveReturn())
                     {
                         var condition = eval.TakeReturn();
-                        if (!condition.IsBool)
+                        if (!condition.IsBool())
                             throw new ArgumentException($"Condition must return boolean atom, but found: {condition}!");
                         if (condition.@bool)
                         {
@@ -209,7 +209,7 @@ namespace Bombardo.Core
                         frame.temp2 = frame.temp1.Head;
                         frame.temp1 = frame.temp1.Next;
 
-                        if (!frame.temp2.IsPair)
+                        if (!frame.temp2.IsPair())
                             throw new ArgumentException($"Condition element must be list, but found: {frame.temp2}!");
 
                         eval.CreateFrame(Atoms.STATE_EVAL, frame.temp2.Head, frame.context);
@@ -249,7 +249,7 @@ namespace Bombardo.Core
                     if (eval.HaveReturn())
                     {
                         var condition = eval.TakeReturn();
-                        if (!condition.IsBool)
+                        if (!condition.IsBool())
                             throw new ArgumentException($"Condition must return boolean atom, but found: {condition}!");
                         frame.state = condition.@bool ? Atoms.STATE_IF_THEN : Atoms.STATE_IF_ELSE;
                     }
@@ -305,7 +305,7 @@ namespace Bombardo.Core
                     if (eval.HaveReturn())
                     {
                         var condition = eval.TakeReturn();
-                        if (!condition.IsBool)
+                        if (!condition.IsBool())
                             throw new ArgumentException($"Condition must return boolean atom, but found: {condition}!");
                         if (condition.@bool)
                         {
@@ -352,7 +352,7 @@ namespace Bombardo.Core
                     if (eval.HaveReturn())
                     {
                         var condition = eval.TakeReturn();
-                        if (!condition.IsBool)
+                        if (!condition.IsBool())
                             throw new ArgumentException($"Condition must return boolean atom, but found: {condition}!");
                         if (!condition.@bool)
                         {
@@ -449,11 +449,11 @@ namespace Bombardo.Core
             //  [tag before after]
             var (tag, before, after) = StructureUtils.Split3(args.Head);
 
-            if (!tag.IsSymbol && !tag.IsString)
+            if (!tag.IsSymbol() && !tag.IsString())
                 throw new ArgumentException("Tag must be string or symbol!");
-            if (!before.IsBool)
+            if (!before.IsBool())
                 throw new ArgumentException("Eval args flag must be boolean!");
-            if (!after.IsBool)
+            if (!after.IsBool())
                 throw new ArgumentException("Eval result flag must be boolean!");
 
             args = args?.Next;
@@ -481,7 +481,7 @@ namespace Bombardo.Core
                 var func = args.Head;
                 var rest = StructureUtils.CloneList(args.Next.Head);
 
-                if (!func.IsFunction)
+                if (!func.IsFunction())
                     throw new ArgumentException("First argument must be procedure!");
 
                 eval.CreateFrame(Atoms.STATE_EVAL, Atom.CreatePair(func, rest), frame.context);

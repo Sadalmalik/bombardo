@@ -43,7 +43,7 @@ namespace Bombardo.Core
             for (var iter = args; iter != null; iter = iter.Next)
             {
                 var item = iter.Head;
-                if (!item.IsString)
+                if (!item.IsString())
                     throw new ArgumentException("All arguments must be strings!");
                 parts[i] = item.@string;
                 i++;
@@ -56,11 +56,11 @@ namespace Bombardo.Core
         {
             var (atomPath, atomBase) = StructureUtils.Split2(frame.args);
 
-            if (!atomPath.IsString)
+            if (!atomPath.IsString())
                 throw new ArgumentException("Path must be string!");
 
             string path = atomPath.@string;
-            string root = atomBase == null || !atomBase.IsString ? null : atomBase.@string;
+            string root = atomBase == null || !atomBase.IsString() ? null : atomBase.@string;
 
             if (string.IsNullOrEmpty(path))
                 throw new ArgumentException("Path unexpectedly is null!");
@@ -78,9 +78,9 @@ namespace Bombardo.Core
         {
             var (basePath, relatedPath) = StructureUtils.Split2(frame.args);
 
-            if (!basePath.IsString)
+            if (!basePath.IsString())
                 throw new ArgumentException("Base Path must be string!");
-            if (!relatedPath.IsString)
+            if (!relatedPath.IsString())
                 throw new ArgumentException("Related Path must be string!");
 
             Uri bPath   = new Uri(basePath.@string);
@@ -94,7 +94,7 @@ namespace Bombardo.Core
         {
             var path = frame.args.Head;
 
-            if (!path.IsString)
+            if (!path.IsString())
                 throw new ArgumentException("Path must be string!");
 
             eval.Return(Atom.CreateString(Path.GetExtension(path.@string)));
@@ -104,7 +104,7 @@ namespace Bombardo.Core
         {
             var path = frame.args.Head;
 
-            if (!path.IsString)
+            if (!path.IsString())
                 throw new ArgumentException("Path must be string!");
 
             eval.Return(Atom.CreateString(Path.GetFileNameWithoutExtension(path.@string)));
@@ -114,7 +114,7 @@ namespace Bombardo.Core
         {
             var path = frame.args.Head;
 
-            if (!path.IsString)
+            if (!path.IsString())
                 throw new ArgumentException("Path must be string!");
 
             eval.Return(Atom.CreateString(Path.GetDirectoryName(path.@string)));

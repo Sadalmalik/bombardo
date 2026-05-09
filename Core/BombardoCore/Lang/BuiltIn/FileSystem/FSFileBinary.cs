@@ -91,7 +91,7 @@ namespace Bombardo.Core
         {
             var stream = StructureUtils.Split1(frame.args);
 
-            if (!stream.IsNative ||
+            if (!stream.IsNative() ||
                 !(stream.@object is BinaryReader reader))
                 throw new ArgumentException("Argument must be Stream Reader!");
 
@@ -104,7 +104,7 @@ namespace Bombardo.Core
         {
             var stream = StructureUtils.Split1(frame.args);
 
-            if (!stream.IsNative ||
+            if (!stream.IsNative() ||
                 !(stream.@object is BinaryReader reader))
                 throw new ArgumentException("Argument must be Stream Reader!");
 
@@ -117,7 +117,7 @@ namespace Bombardo.Core
         {
             var stream = StructureUtils.Split1(frame.args);
 
-            if (!stream.IsNative ||
+            if (!stream.IsNative() ||
                 !(stream.@object is BinaryReader reader))
                 throw new ArgumentException("Argument must be Stream Reader!");
 
@@ -130,7 +130,7 @@ namespace Bombardo.Core
         {
             var stream = StructureUtils.Split1(frame.args);
 
-            if (!stream.IsNative ||
+            if (!stream.IsNative() ||
                 !(stream.@object is BinaryReader reader))
                 throw new ArgumentException("Argument must be Stream Reader!");
 
@@ -143,7 +143,7 @@ namespace Bombardo.Core
         {
             var stream = StructureUtils.Split1(frame.args);
 
-            if (!stream.IsNative ||
+            if (!stream.IsNative() ||
                 !(stream.@object is BinaryReader reader))
                 throw new ArgumentException("Argument must be Stream Reader!");
 
@@ -156,7 +156,7 @@ namespace Bombardo.Core
         {
             var stream = StructureUtils.Split1(frame.args);
 
-            if (!stream.IsNative ||
+            if (!stream.IsNative() ||
                 !(stream.@object is BinaryReader reader))
                 throw new ArgumentException("Argument must be Stream Reader!");
 
@@ -169,7 +169,7 @@ namespace Bombardo.Core
         {
             var stream = StructureUtils.Split1(frame.args);
 
-            if (!stream.IsNative ||
+            if (!stream.IsNative() ||
                 !(stream.@object is BinaryReader reader))
                 throw new ArgumentException("Argument must be Stream Reader!");
 
@@ -182,7 +182,7 @@ namespace Bombardo.Core
         {
             var stream = StructureUtils.Split1(frame.args);
 
-            if (!stream.IsNative ||
+            if (!stream.IsNative() ||
                 !(stream.@object is BinaryReader reader))
                 throw new ArgumentException("Argument must be Stream Reader!");
 
@@ -195,7 +195,7 @@ namespace Bombardo.Core
         {
             var stream = StructureUtils.Split1(frame.args);
 
-            if (!stream.IsNative ||
+            if (!stream.IsNative() ||
                 !(stream.@object is BinaryReader reader))
                 throw new ArgumentException("Argument must be Stream Reader!");
 
@@ -208,7 +208,7 @@ namespace Bombardo.Core
         {
             var stream = StructureUtils.Split1(frame.args);
 
-            if (!stream.IsNative ||
+            if (!stream.IsNative() ||
                 !(stream.@object is BinaryReader reader))
                 throw new ArgumentException("Argument must be Stream Reader!");
 
@@ -221,7 +221,7 @@ namespace Bombardo.Core
         {
             var stream = StructureUtils.Split1(frame.args);
 
-            if (!stream.IsNative ||
+            if (!stream.IsNative() ||
                 !(stream.@object is BinaryReader reader))
                 throw new ArgumentException("Argument must be Stream Reader!");
 
@@ -234,7 +234,7 @@ namespace Bombardo.Core
         {
             var stream = StructureUtils.Split1(frame.args);
 
-            if (!stream.IsNative ||
+            if (!stream.IsNative() ||
                 !(stream.@object is BinaryReader reader))
                 throw new ArgumentException("Argument must be Stream Reader!");
 
@@ -252,7 +252,7 @@ namespace Bombardo.Core
         {
             var (stream, value) = StructureUtils.Split2(frame.args);
 
-            if (!stream.IsNative ||
+            if (!stream.IsNative() ||
                 !(stream.@object is BinaryWriter writer))
                 throw new ArgumentException("Argument must be Stream Writer!");
 
@@ -262,7 +262,7 @@ namespace Bombardo.Core
                 return;
             }
 
-            if (value.IsNumber)
+            if (value.IsNumber())
             {
                 var number = value.number;
                 switch (number.type)
@@ -286,7 +286,7 @@ namespace Bombardo.Core
                 eval.SetReturn(null);
             }
 
-            if (value.IsString)
+            if (value.IsString())
             {
                 writer.Write(value.@string);
                 eval.SetReturn(null);
@@ -299,11 +299,11 @@ namespace Bombardo.Core
         {
             var (stream, value) = StructureUtils.Split2(frame.args);
 
-            if (!stream.IsNative ||
+            if (!stream.IsNative() ||
                 !(stream.@object is BinaryWriter writer))
                 throw new ArgumentException("Argument must be Stream Writer!");
 
-            if (value == null || !value.IsNumber)
+            if (value == null || !value.IsNumber())
                 throw new ArgumentException("Value must be Number!");
 
             writer.Write(value.number.ToUByte());
@@ -315,11 +315,11 @@ namespace Bombardo.Core
         {
             var (stream, value) = StructureUtils.Split2(frame.args);
 
-            if (!stream.IsNative ||
+            if (!stream.IsNative() ||
                 !(stream.@object is BinaryWriter writer))
                 throw new ArgumentException("Argument must be Stream Writer!");
 
-            if (value == null || !value.IsNumber)
+            if (value == null || !value.IsNumber())
                 throw new ArgumentException("Value must be Number!");
 
             writer.Write(value.number.ToSByte());
@@ -331,11 +331,11 @@ namespace Bombardo.Core
         {
             var (stream, value) = StructureUtils.Split2(frame.args);
 
-            if (!stream.IsNative ||
+            if (!stream.IsNative() ||
                 !(stream.@object is BinaryWriter writer))
                 throw new ArgumentException("Argument must be Stream Writer!");
 
-            if (value == null || !value.IsNumber)
+            if (value == null || !value.IsNumber())
                 throw new ArgumentException("Value must be Number!");
 
             writer.Write(value.number.ToUShort());
@@ -347,11 +347,11 @@ namespace Bombardo.Core
         {
             var (stream, value) = StructureUtils.Split2(frame.args);
 
-            if (!stream.IsNative ||
+            if (!stream.IsNative() ||
                 !(stream.@object is BinaryWriter writer))
                 throw new ArgumentException("Argument must be Stream Writer!");
 
-            if (value == null || !value.IsNumber)
+            if (value == null || !value.IsNumber())
                 throw new ArgumentException("Value must be Number!");
 
             writer.Write(value.number.ToSShort());
@@ -363,11 +363,11 @@ namespace Bombardo.Core
         {
             var (stream, value) = StructureUtils.Split2(frame.args);
 
-            if (!stream.IsNative ||
+            if (!stream.IsNative() ||
                 !(stream.@object is BinaryWriter writer))
                 throw new ArgumentException("Argument must be Stream Writer!");
 
-            if (value == null || !value.IsNumber)
+            if (value == null || !value.IsNumber())
                 throw new ArgumentException("Value must be Number!");
 
             writer.Write(value.number.ToUInt());
@@ -379,11 +379,11 @@ namespace Bombardo.Core
         {
             var (stream, value) = StructureUtils.Split2(frame.args);
 
-            if (!stream.IsNative ||
+            if (!stream.IsNative() ||
                 !(stream.@object is BinaryWriter writer))
                 throw new ArgumentException("Argument must be Stream Writer!");
 
-            if (value == null || !value.IsNumber)
+            if (value == null || !value.IsNumber())
                 throw new ArgumentException("Value must be Number!");
 
             writer.Write(value.number.ToSInt());
@@ -395,11 +395,11 @@ namespace Bombardo.Core
         {
             var (stream, value) = StructureUtils.Split2(frame.args);
 
-            if (!stream.IsNative ||
+            if (!stream.IsNative() ||
                 !(stream.@object is BinaryWriter writer))
                 throw new ArgumentException("Argument must be Stream Writer!");
 
-            if (value == null || !value.IsNumber)
+            if (value == null || !value.IsNumber())
                 throw new ArgumentException("Value must be Number!");
 
             writer.Write(value.number.ToULong());
@@ -411,11 +411,11 @@ namespace Bombardo.Core
         {
             var (stream, value) = StructureUtils.Split2(frame.args);
 
-            if (!stream.IsNative ||
+            if (!stream.IsNative() ||
                 !(stream.@object is BinaryWriter writer))
                 throw new ArgumentException("Argument must be Stream Writer!");
 
-            if (value == null || !value.IsNumber)
+            if (value == null || !value.IsNumber())
                 throw new ArgumentException("Value must be Number!");
 
             writer.Write(value.number.ToULong());
@@ -427,11 +427,11 @@ namespace Bombardo.Core
         {
             var (stream, value) = StructureUtils.Split2(frame.args);
 
-            if (!stream.IsNative ||
+            if (!stream.IsNative() ||
                 !(stream.@object is BinaryWriter writer))
                 throw new ArgumentException("Argument must be Stream Writer!");
 
-            if (value == null || !value.IsNumber)
+            if (value == null || !value.IsNumber())
                 throw new ArgumentException("Value must be Number!");
 
             writer.Write(value.number.ToSingle());
@@ -443,11 +443,11 @@ namespace Bombardo.Core
         {
             var (stream, value) = StructureUtils.Split2(frame.args);
 
-            if (!stream.IsNative ||
+            if (!stream.IsNative() ||
                 !(stream.@object is BinaryWriter writer))
                 throw new ArgumentException("Argument must be Stream Writer!");
 
-            if (value == null || !value.IsNumber)
+            if (value == null || !value.IsNumber())
                 throw new ArgumentException("Value must be Number!");
 
             writer.Write(value.number.ToDouble());
@@ -459,11 +459,11 @@ namespace Bombardo.Core
         {
             var (stream, value) = StructureUtils.Split2(frame.args);
 
-            if (!stream.IsNative ||
+            if (!stream.IsNative() ||
                 !(stream.@object is BinaryWriter writer))
                 throw new ArgumentException("Argument must be Stream Writer!");
 
-            if (value == null || !value.IsNumber)
+            if (value == null || !value.IsNumber())
                 throw new ArgumentException("Value must be Number!");
 
             writer.Write(value.number.ToDecimal());
@@ -475,11 +475,11 @@ namespace Bombardo.Core
         {
             var (stream, value) = StructureUtils.Split2(frame.args);
 
-            if (!stream.IsNative ||
+            if (!stream.IsNative() ||
                 !(stream.@object is BinaryWriter writer))
                 throw new ArgumentException("Argument must be Stream Writer!");
 
-            if (value == null || !value.IsString)
+            if (value == null || !value.IsString())
                 throw new ArgumentException("Value must be String!");
 
             writer.Write(value.@string);

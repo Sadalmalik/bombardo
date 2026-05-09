@@ -40,9 +40,10 @@
     </ItemGroup>
     <ItemGroup>
         <Compile Include="Bombardo.cs" />
-        <Compile Include="Core\AtomNumber.cs" />
-        <Compile Include="Core\AtomNumberType.cs" />
-        <Compile Include="Core\AtomType.cs" />
+        <Compile Include="Core\Atom\Atom.cs" />
+        <Compile Include="Core\Atom\AtomNumber.cs" />
+        <Compile Include="Core\Atom\AtomNumberType.cs" />
+        <Compile Include="Core\Atom\AtomType.cs" />
         <Compile Include="GeneralV2Test.cs" />
         <Compile Include="Lang\BuiltIn\FileSystem\FileSystemFunctions.cs" />
         <Compile Include="Lang\BuiltIn\FileSystem\FSFileBinary.cs" />
@@ -54,7 +55,6 @@
         <Compile Include="Lang\BuiltIn\FileSystem\FSPath.cs" />
         <Compile Include="Lang\BuiltIn\FileSystem\FSFileText.cs" />
         <Compile Include="Names.cs" />
-        <Compile Include="Core\Atom.cs" />
         <Compile Include="Core\BombardoException.cs" />
         <Compile Include="Core\Closure.cs" />
         <Compile Include="Core\Context.cs" />

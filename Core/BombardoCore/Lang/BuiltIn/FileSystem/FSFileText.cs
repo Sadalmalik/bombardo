@@ -39,14 +39,14 @@ namespace Bombardo.Core
         {
             var (stream, count) = StructureUtils.Split2(frame.args);
 
-            if (!stream.IsNative ||
+            if (!stream.IsNative() ||
                 !(stream.@object is StreamReader reader))
                 throw new ArgumentException("Argument must be Stream Reader!");
 
             int size = 0;
             if (count != null)
             {
-                if (!count.IsNumber)
+                if (!count.IsNumber())
                     throw new ArgumentException("Second argument must be number!");
                 size = count.number.ToSInt();
             }
@@ -71,7 +71,7 @@ namespace Bombardo.Core
         {
             var stream = StructureUtils.Split1(frame.args);
 
-            if (!stream.IsNative ||
+            if (!stream.IsNative() ||
                 !(stream.@object is StreamReader reader))
                 throw new ArgumentException("Argument must be Stream Reader!");
 
@@ -85,7 +85,7 @@ namespace Bombardo.Core
         {
             var (stream, count) = StructureUtils.Split2(frame.args);
 
-            if (!stream.IsNative ||
+            if (!stream.IsNative() ||
                 !(stream.@object is StreamReader reader))
                 throw new ArgumentException("Argument must be Stream Reader!");
 
@@ -107,7 +107,7 @@ namespace Bombardo.Core
         {
             var (stream, value) = StructureUtils.Split2(frame.args);
 
-            if (!stream.IsNative ||
+            if (!stream.IsNative() ||
                 !(stream.@object is StreamWriter writer))
                 throw new ArgumentException("Argument must be Stream Writer!");
 
@@ -120,7 +120,7 @@ namespace Bombardo.Core
         {
             var (stream, value) = StructureUtils.Split2(frame.args);
 
-            if (!stream.IsNative ||
+            if (!stream.IsNative() ||
                 !(stream.@object is StreamWriter writer))
                 throw new ArgumentException("Argument must be Stream Writer!");
 
@@ -133,7 +133,7 @@ namespace Bombardo.Core
         {
             var (stream, values) = StructureUtils.Split2(frame.args);
 
-            if (!stream.IsNative ||
+            if (!stream.IsNative() ||
                 !(stream.@object is StreamWriter writer))
                 throw new ArgumentException("Argument must be Stream Writer!");
 

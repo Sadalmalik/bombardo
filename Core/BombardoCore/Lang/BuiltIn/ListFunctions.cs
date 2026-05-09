@@ -62,7 +62,7 @@ namespace Bombardo.Core
             }
 
             var list = args.Head;
-            if (!list.IsPair) throw new ArgumentException("Argument must be Pair!");
+            if (!list.IsPair()) throw new ArgumentException("Argument must be Pair!");
             eval.Return(list.Head);
         }
 
@@ -76,7 +76,7 @@ namespace Bombardo.Core
             }
 
             var list = args.Head;
-            if (!list.IsPair) throw new ArgumentException("Argument must be Pair!");
+            if (!list.IsPair()) throw new ArgumentException("Argument must be Pair!");
             eval.Return(list.Next);
         }
 
@@ -86,10 +86,10 @@ namespace Bombardo.Core
             var arg0 = args?.Head;
             var arg1 = args?.Next?.Head;
 
-            if (!arg0.IsNumber || arg0.number.type > AtomNumberType.SINT32)
+            if (!arg0.IsNumber() || arg0.number.type > AtomNumberType.SINT32)
                 throw new ArgumentException("First argument must be integer number!");
 
-            if (!arg1.IsPair)
+            if (!arg1.IsPair())
                 throw new ArgumentException("Second argument must be list!");
 
             var res = arg1.ListSkip(arg0.number.ToSInt());
@@ -116,13 +116,13 @@ namespace Bombardo.Core
             }
 
             var list = args.Head;
-            if (!list.IsPair)
+            if (!list.IsPair())
                 throw new ArgumentException("Argument must be list!");
             while (
-                list.IsPair &&
+                list.IsPair() &&
                 list.Next != null)
                 list = list.Next;
-            eval.Return(list.IsPair ? list.Head : list);
+            eval.Return(list.IsPair() ? list.Head : list);
         }
 
         private static void ListEnd(Evaluator eval, StackFrame frame)
@@ -141,10 +141,10 @@ namespace Bombardo.Core
             }
 
             var list = args.Head;
-            if (!list.IsPair)
+            if (!list.IsPair())
                 throw new ArgumentException("Argument must be list!");
             while (
-                list.IsPair &&
+                list.IsPair() &&
                 list.Next != null)
                 list = list.Next;
             eval.Return(list);
@@ -160,23 +160,23 @@ namespace Bombardo.Core
             var list1 = StructureUtils.CloneList(args.Head);
             var list2 = StructureUtils.CloneList(args.Next.Head);
 
-            if (list2 == null || list2.IsEmpty)
+            if (list2 == null || list2.IsEmpty())
             {
                 eval.Return(list1);
                 return;
             }
 
-            if (list1 == null || list1.IsEmpty)
+            if (list1 == null || list1.IsEmpty())
             {
                 eval.Return(list2);
                 return;
             }
 
-            if (!list1.IsPair) throw new ArgumentException("Argument must be list!");
+            if (!list1.IsPair()) throw new ArgumentException("Argument must be list!");
 
             var pair = list1;
             while (
-                pair.IsPair &&
+                pair.IsPair() &&
                 pair.Next != null)
                 pair = pair.Next;
             pair.pair.next = list2;
@@ -194,7 +194,7 @@ namespace Bombardo.Core
                 return;
             }
 
-            if (args.IsEmpty)
+            if (args.IsEmpty())
             {
                 eval.SetReturn(Atoms.EMPTY);
                 return;
@@ -261,7 +261,7 @@ namespace Bombardo.Core
             var list = args?.Head;
             var targ = args?.Next?.Head;
 
-            if (list == null || !list.IsPair)
+            if (list == null || !list.IsPair())
                 throw new ArgumentException("First argument must be list!");
 
             var contains = false;
@@ -282,7 +282,7 @@ namespace Bombardo.Core
             var skipNull = true;
             if (skip != null)
             {
-                if (!skip.IsBool)
+                if (!skip.IsBool())
                     throw new ArgumentException("Argument 'skip' must be boolean!");
                 skipNull = skip.@bool;
             }
@@ -329,7 +329,7 @@ namespace Bombardo.Core
             var skipNull = true;
             if (skip != null)
             {
-                if (!skip.IsBool)
+                if (!skip.IsBool())
                     throw new ArgumentException("Argument 'skip' must be boolean!");
                 skipNull = skip.@bool;
             }
@@ -376,7 +376,7 @@ namespace Bombardo.Core
             var skipNull = true;
             if (skip != null)
             {
-                if (!skip.IsBool)
+                if (!skip.IsBool())
                     throw new ArgumentException("Argument 'skip' must be boolean!");
                 skipNull = skip.@bool;
             }
@@ -391,7 +391,7 @@ namespace Bombardo.Core
                     if (eval.HaveReturn())
                     {
                         var pred = eval.TakeReturn();
-                        if (pred == null || !pred.IsBool)
+                        if (pred == null || !pred.IsBool())
                             throw new ArgumentException("Predicate must return boolean!");
                         var add = pred.@bool;
                         if (add)

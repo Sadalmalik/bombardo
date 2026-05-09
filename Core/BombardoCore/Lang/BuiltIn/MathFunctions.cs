@@ -313,7 +313,7 @@ namespace Bombardo.Core
         {
             Atom atom = frame.args?.Head;
 
-            if (atom.IsNumber)
+            if (atom.IsNumber())
                 throw new ArgumentException("Argument must be number!");
 
             eval.Return(Atom.CreateNumber(AtomNumberOperations.Abs(atom.number)));
@@ -638,84 +638,84 @@ namespace Bombardo.Core
         private static void PredUByte(Evaluator eval, StackFrame frame)
         {
             Atom atom   = frame.args.Head;
-            bool result = atom.IsNumber && atom.type == AtomNumberType.UINT_8;
+            bool result = atom.IsNumber() && atom.type == AtomNumberType.UINT_8;
             eval.Return(result ? Atoms.TRUE : Atoms.FALSE);
         }
 
         private static void PredSByte(Evaluator eval, StackFrame frame)
         {
             Atom atom   = frame.args.Head;
-            bool result = atom.IsNumber && atom.type == AtomNumberType.SINT_8;
+            bool result = atom.IsNumber() && atom.type == AtomNumberType.SINT_8;
             eval.Return(result ? Atoms.TRUE : Atoms.FALSE);
         }
 
         private static void PredChar(Evaluator eval, StackFrame frame)
         {
             Atom atom   = frame.args.Head;
-            bool result = atom.IsNumber && atom.type == AtomNumberType._CHAR_;
+            bool result = atom.IsNumber() && atom.type == AtomNumberType._CHAR_;
             eval.Return(result ? Atoms.TRUE : Atoms.FALSE);
         }
 
         private static void PredUShort(Evaluator eval, StackFrame frame)
         {
             Atom atom   = frame.args.Head;
-            bool result = atom.IsNumber && atom.type == AtomNumberType.UINT16;
+            bool result = atom.IsNumber() && atom.type == AtomNumberType.UINT16;
             eval.Return(result ? Atoms.TRUE : Atoms.FALSE);
         }
 
         private static void PredSShort(Evaluator eval, StackFrame frame)
         {
             Atom atom   = frame.args.Head;
-            bool result = atom.IsNumber && atom.type == AtomNumberType.SINT16;
+            bool result = atom.IsNumber() && atom.type == AtomNumberType.SINT16;
             eval.Return(result ? Atoms.TRUE : Atoms.FALSE);
         }
 
         private static void PredUInt(Evaluator eval, StackFrame frame)
         {
             Atom atom   = frame.args.Head;
-            bool result = atom.IsNumber && atom.type == AtomNumberType.UINT32;
+            bool result = atom.IsNumber() && atom.type == AtomNumberType.UINT32;
             eval.Return(result ? Atoms.TRUE : Atoms.FALSE);
         }
 
         private static void PredSInt(Evaluator eval, StackFrame frame)
         {
             Atom atom   = frame.args.Head;
-            bool result = atom.IsNumber && atom.type == AtomNumberType.SINT32;
+            bool result = atom.IsNumber() && atom.type == AtomNumberType.SINT32;
             eval.Return(result ? Atoms.TRUE : Atoms.FALSE);
         }
 
         private static void PredULong(Evaluator eval, StackFrame frame)
         {
             Atom atom   = frame.args.Head;
-            bool result = atom.IsNumber && atom.type == AtomNumberType.UINT64;
+            bool result = atom.IsNumber() && atom.type == AtomNumberType.UINT64;
             eval.Return(result ? Atoms.TRUE : Atoms.FALSE);
         }
 
         private static void PredSLong(Evaluator eval, StackFrame frame)
         {
             Atom atom   = frame.args.Head;
-            bool result = atom.IsNumber && atom.type == AtomNumberType.SINT64;
+            bool result = atom.IsNumber() && atom.type == AtomNumberType.SINT64;
             eval.Return(result ? Atoms.TRUE : Atoms.FALSE);
         }
 
         private static void PredFloat(Evaluator eval, StackFrame frame)
         {
             Atom atom   = frame.args.Head;
-            bool result = atom.IsNumber && atom.type == AtomNumberType.SINGLE;
+            bool result = atom.IsNumber() && atom.type == AtomNumberType.SINGLE;
             eval.Return(result ? Atoms.TRUE : Atoms.FALSE);
         }
 
         private static void PredDouble(Evaluator eval, StackFrame frame)
         {
             Atom atom   = frame.args.Head;
-            bool result = atom.IsNumber && atom.type == AtomNumberType.DOUBLE;
+            bool result = atom.IsNumber() && atom.type == AtomNumberType.DOUBLE;
             eval.Return(result ? Atoms.TRUE : Atoms.FALSE);
         }
 
         private static void PredDecimal(Evaluator eval, StackFrame frame)
         {
             Atom atom   = frame.args.Head;
-            bool result = atom.IsNumber && atom.type == AtomNumberType.DECIMAL;
+            bool result = atom.IsNumber() && atom.type == AtomNumberType.DECIMAL;
             eval.Return(result ? Atoms.TRUE : Atoms.FALSE);
         }
 

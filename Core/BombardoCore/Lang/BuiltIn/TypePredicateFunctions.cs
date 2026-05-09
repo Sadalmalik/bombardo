@@ -43,7 +43,7 @@ namespace Bombardo.Core
         private static void PredEmpty(Evaluator eval, StackFrame frame)
         {
             var atom   = frame.args.Head;
-            var result = atom.IsPair && atom.Head == null && atom.Next == null;
+            var result = atom.IsPair() && atom.Head == null && atom.Next == null;
             eval.Return(result ? Atoms.TRUE : Atoms.FALSE);
         }
 

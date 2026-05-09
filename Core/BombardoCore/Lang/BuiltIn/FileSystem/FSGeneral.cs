@@ -52,7 +52,7 @@ namespace Bombardo.Core
 
             var path = args?.Head;
 
-            if (path == null || !path.IsString)
+            if (path == null || !path.IsString())
                 throw new ArgumentException("Path must be string!");
 
             var file = path.@string;
@@ -72,9 +72,9 @@ namespace Bombardo.Core
         {
             var (path, list) = StructureUtils.Split2(frame.args);
 
-            if (path == null || !path.IsString)
+            if (path == null || !path.IsString())
                 throw new ArgumentException("Path must be string!");
-            if (list == null || !list.IsPair)
+            if (list == null || !list.IsPair())
                 throw new ArgumentException("second argument must be list!");
 
             var stream = File.Open(path.@string, FileMode.Create);
@@ -84,7 +84,7 @@ namespace Bombardo.Core
             {
                 var item = list.Head;
                 output.Write(item.Stringify());
-                output.Write(item.IsPair ? "\n" : " ");
+                output.Write(item.IsPair() ? "\n" : " ");
                 list = list.Next;
             }
 
@@ -99,7 +99,7 @@ namespace Bombardo.Core
         {
             var path = frame.args.Head;
 
-            if (path == null || !path.IsString)
+            if (path == null || !path.IsString())
                 throw new ArgumentException("Path must be string!");
 
             var file = FSUtils.FindFile(path.@string);
@@ -145,7 +145,7 @@ namespace Bombardo.Core
         {
             var path = frame.args.Head;
 
-            if (path == null || !path.IsString)
+            if (path == null || !path.IsString())
                 throw new ArgumentException("Path must be string!");
             var file = path.@string;
 
@@ -157,7 +157,7 @@ namespace Bombardo.Core
         {
             var path = frame.args.Head;
 
-            if (path == null || !path.IsString)
+            if (path == null || !path.IsString())
                 throw new ArgumentException("Path must be string!");
             var file = path.@string;
 
@@ -177,7 +177,7 @@ namespace Bombardo.Core
         {
             var path = frame.args.Head;
 
-            if (path == null || !path.IsString)
+            if (path == null || !path.IsString())
                 throw new ArgumentException("Path must be string!");
             var file = path.@string;
 
@@ -197,7 +197,7 @@ namespace Bombardo.Core
         {
             var path = frame.args.Head;
 
-            if (path == null || !path.IsString)
+            if (path == null || !path.IsString())
                 throw new ArgumentException("Path must be string!");
             var directoryPath = path.@string;
 

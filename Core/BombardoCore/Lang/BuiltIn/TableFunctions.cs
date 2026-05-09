@@ -49,7 +49,7 @@ namespace Bombardo.Core
             Atom parent = args?.Head;
 
             Context parentTable = null;
-            if (parent != null && parent.IsContext)
+            if (parent != null && parent.IsContext())
             {
                 parentTable = parent.@context;
                 args        = args.Next;
@@ -65,7 +65,7 @@ namespace Bombardo.Core
         {
             var (dict, key) = StructureUtils.Split2(frame.args);
 
-            if (!dict.IsContext)
+            if (!dict.IsContext())
                 throw new BombardoException("First argument must be table!");
             Context table = dict.@context;
 
@@ -84,7 +84,7 @@ namespace Bombardo.Core
         {
             var (dict, list) = StructureUtils.Split1Next(frame.args);
 
-            if (!dict.IsContext)
+            if (!dict.IsContext())
                 throw new BombardoException("First argument must be table!");
             Context table = dict.@context;
 
@@ -97,7 +97,7 @@ namespace Bombardo.Core
         {
             var (dict, key) = StructureUtils.Split2(frame.args);
 
-            if (!dict.IsContext)
+            if (!dict.IsContext())
                 throw new BombardoException("First argument must be table!");
             Context table = dict.@context;
 
@@ -113,7 +113,7 @@ namespace Bombardo.Core
         {
             var (dict, key) = StructureUtils.Split2(frame.args);
 
-            if (!dict.IsContext)
+            if (!dict.IsContext())
                 throw new BombardoException("First argument must be table!");
             Context table = dict.@context;
             
@@ -124,7 +124,7 @@ namespace Bombardo.Core
         {
             Atom dict = frame.args.Head;
 
-            if (!dict.IsContext)
+            if (!dict.IsContext())
                 throw new BombardoException("First argument must be table!");
             Context table = dict.@context;
 
@@ -137,16 +137,16 @@ namespace Bombardo.Core
         {
             var (src, dst, names) = StructureUtils.Split3(frame.args);
 
-            if (names == null && dst.IsPair)
+            if (names == null && dst.IsPair())
             {
                 names = dst;
                 dst   = frame.context;
             }
 
-            if (!src.IsContext)
+            if (!src.IsContext())
                 throw new BombardoException("First argument must be table!");
             Context srcCtx = src.@context;
-            if (!dst.IsContext)
+            if (!dst.IsContext())
                 throw new BombardoException("Second argument must be table!");
             Context dstCtx = dst.@context;
 
@@ -164,10 +164,10 @@ namespace Bombardo.Core
             if (dst == null)
                 dst = frame.context;
 
-            if (!src.IsContext)
+            if (!src.IsContext())
                 throw new BombardoException("First argument must be table!");
             Context srcCtx = src.@context;
-            if (!dst.IsContext)
+            if (!dst.IsContext())
                 throw new BombardoException("Second argument must be table!");
             Context dstCtx = dst.@context;
 
@@ -182,11 +182,11 @@ namespace Bombardo.Core
             var args = frame.args;
             var (dict, func) = StructureUtils.Split2(args);
 
-            if (!dict.IsContext)
+            if (!dict.IsContext())
                 throw new BombardoException("First argument must be table!");
             Context table = dict.@context;
 
-            if (!func.IsFunction)
+            if (!func.IsFunction())
                 throw new ArgumentException("Second argument must be procedure!");
 
             switch (frame.state.@string)
@@ -228,7 +228,7 @@ namespace Bombardo.Core
         private static void TableKeys(Evaluator eval, StackFrame frame)
         {
             var dict = frame.args.Head;
-            if (!dict.IsContext)
+            if (!dict.IsContext())
                 throw new BombardoException("First argument must be table!");
             Context table = dict.@context;
 
@@ -249,7 +249,7 @@ namespace Bombardo.Core
         private static void TableValues(Evaluator eval, StackFrame frame)
         {
             var dict = frame.args.Head;
-            if (!dict.IsContext)
+            if (!dict.IsContext())
                 throw new BombardoException("First argument must be table!");
             Context table = dict.@context;
 
@@ -270,7 +270,7 @@ namespace Bombardo.Core
         private static void TablePairs(Evaluator eval, StackFrame frame)
         {
             var dict = frame.args.Head;
-            if (!dict.IsContext)
+            if (!dict.IsContext())
                 throw new BombardoException("First argument must be table!");
             Context table = dict.@context;
 
@@ -299,7 +299,7 @@ namespace Bombardo.Core
         private static void TablePred(Evaluator eval, StackFrame frame)
         {
             var dict = frame.args.Head;
-            eval.Return(dict.IsContext ? Atoms.TRUE : Atoms.FALSE);
+            eval.Return(dict.IsContext() ? Atoms.TRUE : Atoms.FALSE);
         }
 
 #endregion
