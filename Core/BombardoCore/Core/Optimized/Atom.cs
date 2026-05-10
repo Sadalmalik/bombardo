@@ -1,27 +1,23 @@
-﻿using System.Runtime.InteropServices;
+﻿using System;
+using System.Runtime.InteropServices;
 
 namespace Bombardo.Core.Optimized
 {
     // @formatter:off
     // 16 bytes
-    [StructLayout(LayoutKind.Explicit, Pack = 1, Size = 2 * sizeof(long))]
-    public struct Pair
+    [StructLayout(LayoutKind.Auto, Pack = 1, Size = 2 * sizeof(long))]
+    public unsafe struct Pair
     {
-        [FieldOffset(0)]
-        public long head;
+        public Atom* head;
+        public Atom* tail;
 
-        [FieldOffset(sizeof(uint))]
-        public long tail;
-
-        public bool IsEmpty => head < 0 && tail < 0;
+        public bool IsEmpty => head == null && tail == null;
     }
-
-    // 16 bytes
 
     //  Header | Metadata | Content
     // 4 bytes | 4 bytes  | 16 bytes
     [StructLayout(LayoutKind.Explicit, Pack = 1, Size = 24)]
-    public struct Atom
+    public unsafe struct Atom
     {
         [FieldOffset(0)]               public int Header;
         [FieldOffset(sizeof(int))]     public int Metadata;

@@ -12,6 +12,7 @@
         <TargetFrameworkVersion>v4.7.1</TargetFrameworkVersion>
         <FileAlignment>512</FileAlignment>
         <LangVersion>12</LangVersion>
+        <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     </PropertyGroup>
     <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
         <PlatformTarget>AnyCPU</PlatformTarget>
@@ -45,9 +46,11 @@
         <Compile Include="Core\Atom\AtomNumberType.cs" />
         <Compile Include="Core\Atom\AtomType.cs" />
         <Compile Include="Core\Optimized\Atom.cs" />
-        <Compile Include="Core\Optimized\AtomExtensions.cs" />
+        <Compile Include="Core\Optimized\AtomUtils.cs" />
         <Compile Include="Core\Optimized\AtomHeap.cs" />
+        <Compile Include="Core\Optimized\AtomIterator.cs" />
         <Compile Include="Core\Optimized\AtomType.cs" />
+        <Compile Include="Core\Optimized\DataMap.cs" />
         <Compile Include="Core\Optimized\Number.cs" />
         <Compile Include="GeneralV2Test.cs" />
         <Compile Include="Lang\BuiltIn\FileSystem\FileSystemFunctions.cs" />
