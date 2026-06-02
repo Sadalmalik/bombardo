@@ -1,0 +1,9 @@
+/debug
+/target
+
+**/*.rs.bk
+**/*.rs.bk
+
+cargo-crash.log
+
+*.pdb
