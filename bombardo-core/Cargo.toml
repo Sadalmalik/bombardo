@@ -1,0 +1,8 @@
+[package]
+name = "bombardo-core"
+version = "0.1.0"
+authors = "Gleb Kuzmin aka. Kaleb Sadalmalik"
+edition = "2024"
+description = "My own lisp-like language interpreter core."
+
+[dependencies]
