@@ -28,6 +28,11 @@ namespace Bombardo.Core.Optimized
             _heapFreeHead = _heapActive;
         }
 
+        ~AtomHeap()
+        {
+            Marshal.FreeHGlobal(_heap);
+        }
+
         private void Initialize(Atom* heap)
         {
             // Build one straight list

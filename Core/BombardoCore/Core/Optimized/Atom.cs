@@ -19,8 +19,8 @@ namespace Bombardo.Core.Optimized
     [StructLayout(LayoutKind.Explicit, Pack = 1, Size = 24)]
     public unsafe struct Atom
     {
-        [FieldOffset(0)]               public int Header;
-        [FieldOffset(sizeof(int))]     public int Metadata;
+        [FieldOffset(0 * sizeof(int))] public int Header;
+        [FieldOffset(1 * sizeof(int))] public int Metadata;
         
         [FieldOffset(2 * sizeof(int))] public Pair Pair;
         [FieldOffset(2 * sizeof(int))] public string String;

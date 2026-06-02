@@ -4,6 +4,7 @@ using System.IO;
 using System.Reflection;
 using System.Threading;
 using Bombardo.Core.Lang;
+using Bombardo.Core.Optimized;
 
 namespace Bombardo.Core
 {
@@ -17,8 +18,11 @@ namespace Bombardo.Core
         private static string pathToScript;
         private static string pathToWorkDir;
 
-        public static void Main(string[] argsArray)
+        public static unsafe void Main(string[] argsArray)
         {
+            TestOptimized.Run();
+            return;
+            
             InitEnvironment();
             ParseArguments(argsArray);
             FindBootScriprt();
