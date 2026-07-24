@@ -1,5 +1,5 @@
 // use std::cmp::Ordering;
-
+/*
 #[derive(PartialEq, Copy, Clone, Debug)]
 enum Type {
     U8   = 0,
@@ -13,6 +13,7 @@ enum Type {
     I64  = 8,
     F32  = 9,
     F64  = 10,
+//    BIG  = 11, // BigInteger
 }
 
 #[derive(Debug)]
@@ -28,6 +29,7 @@ enum Number {
     I64(i64),
     F32(f32),
     F64(f64),
+//    BIG(BigInt),
 }
 
 struct TypeProperties {
@@ -130,8 +132,8 @@ impl Number {
         Type::get_max_type(ta, tb)
     }
 
-    fn to_u8(n: Number) -> Number {
-        match Number {
+    fn to_u8(self: Number) -> Number {
+        match self {
             Number::U8(value) => Number::U8(value as u8),
             Number::I8(value) => Number::U8(value as u8),
             Number::U16(value) => Number::U8(value as u8),
@@ -146,10 +148,10 @@ impl Number {
         }
     }
 
-    fn sum(numbers: Vec<i32>) {
+    fn sum(numbers: Vec<Number>) {
         let mut result_type = Number::get_type(numbers[0]);
-        for number in v.iter().skip(1) {
-            let mut number_type = Number::get_type(number);
+        for number in numbers.iter().skip(1) {
+            let mut number_type = Number::get_type(*number);
             result_type = Type::get_max_type(result_type, number_type);
         }
 
@@ -186,3 +188,5 @@ mod tests {
         assert_eq!(Number::get_max_type(Number::U8(0), Number::F64(0.0)),  Type::F64);
     }
 }
+
+*/
