@@ -1,4 +1,11 @@
-
+# my ignore :)
 bin/
 obj/
 .vs/
+
+# Ignore executables
+Lang/*.exe
+Lang/*.dll
+
+# ignore test folder
+Test

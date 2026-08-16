@@ -4,7 +4,7 @@ using System.Threading;
 
 namespace Bombardo.Core
 {
-    public static partial class Names
+    public static partial class AppNames
     {
         public static readonly string LISP_SET_INTERVAL        = "setInterval";
         public static readonly string LISP_CLEAR_INTERVAL      = "clearInterval";
@@ -86,9 +86,9 @@ namespace Bombardo.Core
             // Created for debugging in visual studio
             //  (marker anything) -> null
 
-            ctx.DefineFunction(Names.LISP_SET_INTERVAL, SetInterval);
-            ctx.DefineFunction(Names.LISP_CLEAR_INTERVAL, ClearInterval);
-            ctx.DefineFunction(Names.LISP_CLEAR_ALL_INTERVALS, ClearAllIntervals);
+            ctx.DefineFunction(AppNames.LISP_SET_INTERVAL, SetInterval);
+            ctx.DefineFunction(AppNames.LISP_CLEAR_INTERVAL, ClearInterval);
+            ctx.DefineFunction(AppNames.LISP_CLEAR_ALL_INTERVALS, ClearAllIntervals);
         }
 
         public static bool IsTicking()

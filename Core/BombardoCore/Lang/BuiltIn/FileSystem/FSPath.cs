@@ -83,11 +83,13 @@ namespace Bombardo.Core
             if (!relatedPath.IsString)
                 throw new ArgumentException("Related Path must be string!");
 
-            Uri bPath   = new Uri(basePath.@string);
-            Uri rPath   = new Uri(relatedPath.@string);
-            var newPath = bPath.MakeRelativeUri(rPath).ToString();
+            var pathA = Path.GetFullPath(basePath.@string);
+            var pathB =  Path.GetFullPath(relatedPath.@string);
 
-            eval.Return(Atom.CreateString(newPath));
+            if (pathB.StartsWith(pathA))
+                pathB = pathB.Substring(pathA.Length+1);
+
+            eval.Return(Atom.CreateString(pathB));
         }
 
         private static void PathGetExtension(Evaluator eval, StackFrame frame)

@@ -233,7 +233,7 @@ namespace Bombardo.Core
             if (!strArg.IsString)
                 throw new ArgumentException("first argument must be string!");
             if (!subArg.IsString)
-                throw new ArgumentException("first argument must be string!");
+                throw new ArgumentException("second argument must be string!");
 
             bool result = strArg.@string.EndsWith(subArg.@string);
 

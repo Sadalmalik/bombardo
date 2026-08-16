@@ -296,11 +296,10 @@ namespace Bombardo.Core
                 case "-built-in-each-":
                     if (eval.HaveReturn())
                         frame.temp2 = StructureUtils.BuildListContainer(frame.temp2, eval.TakeReturn());
+                    while (skipNull && frame.temp1 != null && frame.temp1.Head == null)
+                        frame.temp1 = frame.temp1.Next;
                     if (frame.temp1 != null)
                     {
-                        while (skipNull && frame.temp1.Head == null)
-                            frame.temp1 = frame.temp1.Next;
-
                         var subExpression = Atom.CreatePair(frame.temp1.Head, null);
 
                         var newFrame = eval.CreateFrame(

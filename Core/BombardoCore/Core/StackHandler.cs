@@ -76,8 +76,6 @@ namespace Bombardo.Core
         public bool       IsEmpty  => content == null;
         public StackFrame TopFrame => stack.Peek();
 
-        private StringBuilder _dump;
-
         public StackHandler(Atom newContent)
         {
             stack = new Stack<StackFrame>();
@@ -126,19 +124,31 @@ namespace Bombardo.Core
 
         public void Dump(int limit = Int32.MaxValue)
         {
-            if (_dump == null)
-                _dump = new StringBuilder();
-            _dump.AppendLine("Stack:");
-
-            var iter = content;
-            while (iter != null && limit-- > 0)
+            Console.WriteLine("Stack:");
+            foreach (var frame in stack)
             {
-                _dump.AppendFormat("  {0}\n", iter.pair.atom.Stringify());
-                iter = iter.pair.next;
+                if (limit--<= 0) break;
+                var function = frame.function?.function;
+                if (function == null) continue;
+
+                Console.WriteLine("  in function '{0}' with state: {1}, args:",
+                    function.Name,
+                    frame.state?.Stringify());
+
+                for (var args = frame?.args; args != null; args = args.Next)
+                {
+                    var value = args?.Head;
+                    if (value != null)
+                        Console.WriteLine("     {0}", value.Stringify());
+                }
             }
 
-            Console.WriteLine(_dump.ToString());
-            _dump.Clear();
+            // var iter = content;
+            // while (iter != null && limit-- > 0)
+            // {
+            //     _dump.AppendFormat("  {0}\n", iter.pair.atom.Stringify());
+            //     iter = iter.pair.next;
+            // }
         }
     }
 }

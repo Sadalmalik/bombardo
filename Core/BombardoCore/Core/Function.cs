@@ -7,6 +7,7 @@ namespace Bombardo.Core
     public class Function
     {
         public string Name;
+        public string File;
         public Atom   tag;
         public Atom   self;
         public bool   EvalArgs;
@@ -17,6 +18,7 @@ namespace Bombardo.Core
         public Function(BFunction function, bool evalArgs = true, bool evalResult = false)
         {
             Name       = "??";
+            File       = null;
             tag        = Atoms.BUILT_IN;
             self       = Atom.CreateFunction(this);
             Perform    = function;
@@ -32,6 +34,7 @@ namespace Bombardo.Core
             bool      evalResult = false)
         {
             Name       = name;
+            File       = null;
             this.tag   = tag;
             self       = Atom.CreateFunction(this);
             Perform    = function;

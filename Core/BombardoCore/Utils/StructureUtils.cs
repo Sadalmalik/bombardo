@@ -19,7 +19,7 @@ namespace Bombardo.Core
             switch (a.type)
             {
                 case AtomType.Pair:
-                    return Compare(a.pair.atom, a.pair.atom) &&
+                    return Compare(a.pair.atom, b.pair.atom) &&
                            Compare(a.pair.next, b.pair.next);
                 case AtomType.Symbol:
                 case AtomType.String:
