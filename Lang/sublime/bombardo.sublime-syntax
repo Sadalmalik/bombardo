@@ -56,7 +56,7 @@ variables:
     | cadaar | cadadr | caddar | cadddr
     | cdaaar | cdaadr | cdadar | cdaddr
     | cddaar | cddadr | cdddar | cddddr
-    | get | get | last | end | append | list | reverse
+    | get | get | length | last | end | append | list | reverse | slice
     | each | map | filter | parse | eval | evalEach | block
     | print | read | marker
     | if | cond | while | until
@@ -106,6 +106,16 @@ variables:
     | < | > | <= | >= | \!= | ==
     )\b
 
+  lang_database_queries: |-
+    \b(?x:
+      \w+\.insert
+    | \w+\.update
+    | \w+\.search
+    | \w+\.remove
+    | \w+\.paths
+    | \w+\.query
+    | \w+\.rule
+    )\b
 
 contexts:
   main:
@@ -137,6 +147,8 @@ contexts:
 
     # Keywords
 
+    - match: '{{lang_database_queries}}'
+      scope: constant.numeric.complex
     - match: '{{lang_code_predicates}}'
       scope: entity.name.function
     - match: '{{lang_code_contexts}}'
@@ -147,17 +159,6 @@ contexts:
       scope: entity.name.type
     - match: '{{lang_code_operators}}'
       scope: keyword.operator
-
-    - match: eee
-      scope: variable.function
-    - match: fff
-      scope: variable.language
-    - match: ggg
-      scope: punctuation.separator
-    - match: hhh
-      scope: punctuation.accessor
-    - match: iii
-      scope: punctuation.terminator
 
     # Variables
     - match: '\$[^\[\]\{\}\(\)\s\r\n\t#]+'

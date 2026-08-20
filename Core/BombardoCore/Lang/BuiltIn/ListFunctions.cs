@@ -8,11 +8,13 @@ namespace Bombardo.Core
         public static readonly string LISP_CDR      = "cdr";
         public static readonly string LISP_CONS     = "cons";
         public static readonly string LISP_GET      = "get";
+        public static readonly string LISP_LENGTH   = "length";
         public static readonly string LISP_LAST     = "last";
         public static readonly string LISP_END      = "end";
         public static readonly string LISP_APPEND   = "append";
         public static readonly string LISP_LIST     = "list";
         public static readonly string LISP_REVERSE  = "reverse";
+        public static readonly string LISP_SLICE    = "slice";
         public static readonly string LISP_SET_CAR  = "set-car!";
         public static readonly string LISP_SET_CDR  = "set-cdr!";
         public static readonly string LISP_EACH     = "each";
@@ -29,17 +31,18 @@ namespace Bombardo.Core
             ctx.DefineFunction(Names.LISP_CAR, Car);
             ctx.DefineFunction(Names.LISP_CDR, Cdr);
             ctx.DefineFunction(Names.LISP_GET, GetElement);
+            ctx.DefineFunction(Names.LISP_LENGTH, GetLength);
             ctx.DefineFunction(Names.LISP_LAST, Last);
             ctx.DefineFunction(Names.LISP_END, ListEnd);
             ctx.DefineFunction(Names.LISP_APPEND, Append);
 
             ctx.DefineFunction(Names.LISP_LIST, List);
             ctx.DefineFunction(Names.LISP_REVERSE, Reverse);
+            ctx.DefineFunction(Names.LISP_SLICE, Slice);
+            ctx.DefineFunction(Names.LISP_CONTAINS, Contains);
 
             ctx.DefineFunction(Names.LISP_SET_CAR, SetCar);
             ctx.DefineFunction(Names.LISP_SET_CDR, SetCdr);
-
-            ctx.DefineFunction(Names.LISP_CONTAINS, Contains);
 
             ctx.DefineFunction(Names.LISP_EACH, Each);
             ctx.DefineFunction(Names.LISP_MAP, Map);
@@ -99,6 +102,17 @@ namespace Bombardo.Core
 
             eval.Return(res);
         }
+        
+        private static void GetLength(Evaluator eval, StackFrame frame)
+        {
+            var args = frame.args;
+            var list = args?.Head;
+            if (list == null || !list.IsPair)
+                throw new ArgumentException("Argument must be list!");
+            
+            eval.Return(Atom.CreateNumber(list.ListLength()));
+        }
+
 
         private static void Last(Evaluator eval, StackFrame frame)
         {
@@ -222,6 +236,44 @@ namespace Bombardo.Core
             eval.Return(reversedList);
         }
 
+        private static void Slice(Evaluator eval, StackFrame frame)
+        {
+            var (list, length) = StructureUtils.Split2(frame.args);
+
+            if (list == null ||
+                list.type != AtomType.Pair)
+                throw new ArgumentException("First argument must be List!");
+            
+            if (length == null ||
+                length.type != AtomType.Number)
+                throw new ArgumentException("Second argument must be Number!");
+
+            Atom head = null;
+            Atom tail = null;
+            var count = length.number.ToSInt();
+
+            while (count > 0 && list != null)
+            {
+                if (!list.IsPair)
+                {
+                    if (tail != null)
+                        tail.Next = list;
+                    else
+                        head = list;
+                    break;
+                }
+                var next = Atom.CreatePair(list.pair.atom, null);
+                if (tail != null)
+                    tail.pair.next = next;
+                tail = next;
+                if (head == null)
+                    head = tail;
+                list = list.pair.next;
+                count--;
+            }
+            
+            eval.Return(Atom.CreatePair(head, list));
+        }
 
         private static void SetCar(Evaluator eval, StackFrame frame)
         {
