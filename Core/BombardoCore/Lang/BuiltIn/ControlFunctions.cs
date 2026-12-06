@@ -188,10 +188,13 @@ namespace Bombardo.Core
             switch (frame.state.@string)
             {
                 case "-eval-sexp-body-":
+                {
                     frame.temp1 = frame.args;
                     frame.state = Atoms.STATE_COND_HEAD;
                     break;
+                }
                 case "-built-in-cond-head-":
+                {
                     if (eval.HaveReturn())
                     {
                         var condition = eval.TakeReturn();
@@ -222,13 +225,16 @@ namespace Bombardo.Core
                     }
 
                     break;
+                }
                 case "-built-in-cond-body-":
+                {
                     if (eval.HaveReturn())
                         eval.CloseFrame();
                     else
                         eval.CreateFrame(Atoms.STATE_EVAL_BLOCK, frame.temp2.Next, frame.context);
 
                     break;
+                }
             }
         }
 
@@ -242,8 +248,8 @@ namespace Bombardo.Core
                     (frame.temp1, frame.temp2, frame.temp3) = StructureUtils.Split3(frame.args);
 
                     frame.state = Atoms.STATE_IF_COND;
-                }
                     break;
+                }
                 case "-built-in-if-cond-":
                 {
                     if (eval.HaveReturn())
@@ -257,11 +263,11 @@ namespace Bombardo.Core
                     {
                         eval.CreateFrame(Atoms.STATE_EVAL, frame.temp1, frame.context);
                     }
-                }
                     break;
+                }
                 case "-built-in-if-then-":
                 {
-                    if (frame.temp2 == null)
+                    if (frame.temp2 == null && frame.temp3 == null)
                         throw new ArgumentException("If statement must have at least one block of code!");
 
                     if (eval.HaveReturn())
@@ -270,10 +276,14 @@ namespace Bombardo.Core
                         break;
                     }
 
-                    eval.CreateFrame(Atoms.STATE_EVAL, frame.temp2, frame.context);
-                }
+                    if (frame.temp2 == null)
+                        eval.Return(null);
+                    else
+                        eval.CreateFrame(Atoms.STATE_EVAL, frame.temp2, frame.context);
                     break;
+                }
                 case "-built-in-if-else-":
+                {
                     frame.state = Atoms.STATE_EVAL_SEXP_BODY;
 
                     if (eval.HaveReturn())
@@ -288,6 +298,7 @@ namespace Bombardo.Core
                         eval.CreateFrame(Atoms.STATE_EVAL, frame.temp3, frame.context);
 
                     break;
+                }
             }
         }
 
@@ -296,12 +307,14 @@ namespace Bombardo.Core
             switch (frame.state.@string)
             {
                 case "-eval-sexp-body-":
-                    //  (Cond Body)
+                {   //  (Cond Body)
                     (frame.temp1, frame.temp2) = (frame.args.Head, frame.args.Next);
 
                     frame.state = Atoms.STATE_WHILE_COND;
                     break;
+                }
                 case "-built-in-while-cond-":
+                {
                     if (eval.HaveReturn())
                     {
                         var condition = eval.TakeReturn();
@@ -323,7 +336,9 @@ namespace Bombardo.Core
                     }
 
                     break;
+                }
                 case "-built-in-while-body-":
+                {
                     if (eval.HaveReturn())
                     {
                         frame.temp3 = eval.TakeReturn();
@@ -335,6 +350,7 @@ namespace Bombardo.Core
                     }
 
                     break;
+                }
             }
         }
 
@@ -343,12 +359,14 @@ namespace Bombardo.Core
             switch (frame.state.@string)
             {
                 case "-eval-sexp-body-":
-                    //  (Cond Body)
+                {   //  (Cond Body)
                     (frame.temp1, frame.temp2) = (frame.args.Head, frame.args.Next);
 
                     frame.state = Atoms.STATE_WHILE_COND;
                     break;
+                }
                 case "-built-in-while-cond-":
+                {
                     if (eval.HaveReturn())
                     {
                         var condition = eval.TakeReturn();
@@ -370,7 +388,9 @@ namespace Bombardo.Core
                     }
 
                     break;
+                }
                 case "-built-in-while-body-":
+                {
                     if (eval.HaveReturn())
                     {
                         frame.temp3 = eval.TakeReturn();
@@ -382,6 +402,7 @@ namespace Bombardo.Core
                     }
 
                     break;
+                }
             }
         }
 
