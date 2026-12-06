@@ -1,0 +1,248 @@
+(require lang importAll)
+(require math importAll)
+(require context importAll)
+(require console importAll)
+(require string)
+
+
+(define variable? (lambda ($sym)
+    (and (symbol? $sym)
+         (string.endsWith? (symbolName $sym) "?"))
+))
+
+(define segment? (lambda ($sym)
+    (and (symbol? $sym)
+         (string.endsWith? (symbolName $sym) "??"))
+))
+
+(define anything? (lambda (sym)
+    (eq? sym `_)
+))
+
+(define anySegment? (lambda (sym)
+    (eq? sym `__)
+))
+
+(define TryExtendFrame (lambda ($frame $key $value)
+    (define $found (if [not-null? $frame]
+        (LookUpFrame $frame $key)
+        null
+    ))
+    (if [null? $found]
+        [cons (cons $key $value) $frame]
+        [Match $found $value $frame]
+    )
+))
+
+(define LookUpFrame (lambda ($frame $key)
+    (cond
+        [(null? $frame) null]
+        [(eq? $key (caar $frame)) (cdar $frame)]
+        [true (LookUpFrame (cdr $frame) $key)]
+    )
+))
+
+# Main matching algorythm
+# Checks if pattern matching given structure
+# If match is successful - returns list of pairs (variable . value)
+# If match is failed - returns `failed
+# Supports:
+#   variables - symbol with ? - matching with single element
+#   variadics - symbol with ?? - matching with list slice
+#   anything - symbol _ - match with anything
+#   any variadic - symbol __ (double _) - matching with any slice of list
+# Variadics are greedy:
+#   There are can be only one effective variadic in list pattern
+#   Rest will get only 1 element each
+(define Match (lambda ($pat $val $frame)
+    (cond
+        [(eq? $frame `failed) `failed]
+        [(pair? $pat) (cond
+            [(not (pair? $val)) `failed]
+            [(segment? (car $pat))
+                (define $slice [slice $val (- (length $val) (length $pat) -1)])
+                (set! $frame (TryExtendFrame $frame (car $pat) (car $slice)))
+                (set! $frame (Match (cdr $pat) (cdr $slice) $frame))
+                $frame]
+            [(anySegment? (car $pat))
+                (define $slice [slice $val (- (length $val) (length $pat) -1)])
+                (set! $frame (Match (cdr $pat) (cdr $slice) $frame))
+                $frame]
+            [(anything? (car $pat))
+                (Match (cdr $pat) (cdr $val) $frame)]
+            [true
+                (set! $frame (Match (car $pat) (car $val) $frame))
+                (set! $frame (Match (cdr $pat) (cdr $val) $frame))
+                $frame]
+        )]
+        [(anything? $pat) $frame]
+        [(variable? $pat) (TryExtendFrame $frame $pat $val)]
+        [(variable? $val) (TryExtendFrame $frame $val $pat)]
+        [(eq? $pat $val) $frame]
+        [true `failed]
+    )
+))
+
+# Creates new expression via inserting frame variables into pattern
+(define Instantiate (lambda ($pat $frame $stack)
+    (define $var (if [pair? $pat] (car $pat) null))
+    (cond
+        [(and (not-null? $var) (not-null? $stack) (contains? $stack $var))
+            `failed]
+        [(segment? $var)
+            (define $supStack (cons $var $stack))
+            (define $list (Instantiate (LookUpFrame $frame $var) $frame $supStack))
+            (define $tail (Instantiate (cdr $pat) $frame $supStack))
+            (cond
+                [(eq? $list `failed) `failed]
+                [(eq? $tail `failed) `failed]
+                [true
+                    (if [not-null? $list]
+                        [set-cdr! (end $list) $tail]
+                        [set! $list $tail])
+                    $list]
+            )]
+        [(anySegment? $var)
+            (Instantiate (cdr $pat) $frame $stack)]
+        [(pair? $pat)
+            (define $head (Instantiate (car $pat) $frame $stack))
+            (define $tail (Instantiate (cdr $pat) $frame $stack))
+            (if [or (eq? $head `failed) (eq? $tail `failed)]
+                `failed
+                (cons $head $tail)
+            )
+        ]
+        [(variable? $pat)
+            (Instantiate (LookUpFrame $frame $pat) $frame (cons $pat $stack))
+        ]
+        [(anything? $pat)
+            null]
+        [true
+            $pat]
+    )
+))
+
+
+#################### #################### #################### #################### ####################
+
+(define RunUnitTests (lambda []
+    (define $success 0)
+    (define $failure 0)
+
+    (define TestMatch (lambda [$pattern $variable $expected]
+        (define $result (Match $pattern $variable))
+        (print "Pattern:    " $pattern)
+        (print "Expression: " $variable)
+        (print "Expected:   " $expected)
+        (print "Result:     " $result)
+        (if [eq? $result $expected]
+            [block
+                (set! $success (+ 1 $success))
+                (print "    [TEST PASSED]")
+            ]
+            [block
+                (set! $failure (+ 1 $failure))
+                (print "    [TEST FAILED] <------------------------------")
+            ]
+        )
+        (print)
+    ))
+
+    (print)
+    (print "MATCH TESTS")
+
+    [TestMatch  `a              `a                                           null]
+    [TestMatch  `a              `b                                        `failed]
+    [TestMatch  `_              `a                                           null]
+    [TestMatch  `x?             `a                                  `( (x? . a) )]
+    [TestMatch  `x??            `a                                 `( (x?? . a) )]
+    [TestMatch  `(a b c)        `(a b c)                                     null]
+    [TestMatch  `(x? b c)       `(a b c)                            `( (x? . a) )]
+    [TestMatch  `(x?? c)        `(a b c)                       `( (x?? . (a b) ))]
+    [TestMatch  `(a x??)        `(a b c)                       `( (x?? . (b c) ))]
+    [TestMatch  `(a b x??)      `(a b c)                         `( (x?? . (c) ))]
+    [TestMatch  `(x? a)         `(x? a)                            `( (x? . x?) )]
+    [TestMatch  `(x? x?)        `(a a)                              `( (x? . a) )]
+    [TestMatch  `(x? x?)        `(a b)                                    `failed]
+    [TestMatch  `x?             `(x? a)                       `( (x? . (x? a) ) )]
+    [TestMatch  `(a _ c)        `(a b c)                                     null]
+    [TestMatch  `(a _ d)        `(a b c d)                                `failed]
+    [TestMatch  `(a __ e)       `(a b c d e)                                 null]
+    [TestMatch  `(a x?? e)      `(a b c d e)                `( ( x?? . (b c d)) )]
+    [TestMatch  `(a x?? . y?)   `(a b c d . e)      `( (y? . e) (x?? . (b c d)) )]
+    [TestMatch  `(a . _)        `(a b c)                                     null]
+    [TestMatch  `_              `(a b c)                                     null]
+    [TestMatch  `(x? x?)        `(() (a))                                 `failed]
+    [TestMatch  `(x?? b c d)    `(a)                                      `failed]
+    [TestMatch  `(x?? c)        `(c)                           `( (x?? . null ) )]
+    [TestMatch  `(x?? c)        `()                                       `failed]
+    [TestMatch  `(a __ e)       `(a e)                                       null]
+    [TestMatch  `(x?? y??)      `(1 2 3)           `( (y?? . (3)) (x?? . (1 2)) )]
+    [TestMatch  `(a . x??)      `(a b c)                       `( (x?? . (b c) ))]
+    [TestMatch  `(x?? c)        `atom                                     `failed]
+    [TestMatch  `(_ _ _)        `(a)                                      `failed]
+
+    (print)
+    (print "MATCH TESTS RESULTS")
+    (print "    SUCCESS:" $success)
+    (print "    FAILURE:" $failure)
+    (print)
+    (print)
+
+    (set! $success 0)
+    (set! $failure 0)
+
+    (define TestInstantiate (lambda [$pattern $frame $expected]
+        (define $result (Instantiate $pattern $frame))
+        (print "Pattern:    " $pattern)
+        (print "Frame:      " $frame)
+        (print "Expected:   " $expected)
+        (print "Result:     " $result)
+        (if [eq? $result $expected]
+            [block
+                (set! $success (+ 1 $success))
+                (print "    [TEST PASSED]")
+            ]
+            [block
+                (set! $failure (+ 1 $failure))
+                (print "    [TEST FAILED] <------------------------------")
+            ]
+        )
+        (print)
+    ))
+
+    (print)
+    (print "INSTANTIATE TESTS")
+    [TestInstantiate `a null `a]
+    [TestInstantiate `(a b c) null `(a b c)]
+    [TestInstantiate `(a b c) `( (x? . t) ) `(a b c)]
+    [TestInstantiate `(a b x?) `( (x? . c) ) `(a b c)]
+    [TestInstantiate `(a b x?) `( (x? . t) ) `(a b t)]
+    [TestInstantiate `(a . x?) `( (x? . t) ) `(a . t)]
+    [TestInstantiate `(a x?? b) `( (x?? . (u)) ) `(a u b)]
+    [TestInstantiate `(a x?? b) `( (x?? . (u v)) ) `(a u v b)]
+    [TestInstantiate `(a x?? b) `( (x?? . (u v w)) ) `(a u v w b)]
+    [TestInstantiate `x? `( (x? . t) ) `t]
+    [TestInstantiate `x? `( (x? . (t . x?)) ) `failed]
+    [TestInstantiate `(x? . y?) `( (x? . R) (y? . (A x?) ) ) `(R A R)]
+    [TestInstantiate `(x? . y?) `( (y? . (A x?) ) (x? . R) ) `(R A R)]
+
+    (print)
+    (print "INSTANTIATE TESTS RESULTS")
+    (print "    SUCCESS:" $success)
+    (print "    FAILURE:" $failure)
+    (print)
+    (print)
+))
+
+(RunUnitTests)
+
+#################### #################### #################### #################### ####################
+
+(define export.variable?    variable?)
+(define export.anything?    anything?)
+(define export.segment?     segment?)
+(define export.anySegment?  anySegment?)
+(define export.Match        Match)
+(define export.Instantiate  Instantiate)
+(define export.RunUnitTests RunUnitTests)
