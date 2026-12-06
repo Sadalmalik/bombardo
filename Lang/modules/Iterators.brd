@@ -1,0 +1,171 @@
+(require lang importAll)
+(require math importAll)
+(require context importAll)
+(require console importAll)
+(require string)
+
+
+(define Iterate (lambda [$iter $callback]
+	(define $temp null)
+	(until	[null? (set! $temp ($iter))]
+			[$callback $temp]
+	)
+))
+
+(define EmptyIterator (lambda []
+	(lambda [] null)
+))
+
+(define RangeIterator (lambda [$min $max]
+	(set! $min (- $min 1))
+	(lambda [] (if [< $min $max] (set! $min (+ $min 1)) null))
+))
+
+(define ListIterator (lambda [$list]
+	(define $curr null)
+	(lambda []
+		(if [null? $list]
+			null
+			[block
+				(set! $curr (car $list))
+				(set! $list (cdr $list))
+				$curr]
+		)
+	)
+))
+
+(define FilterIterator (lambda [$iter $pred]
+	(define $temp null)
+	(define $cond false)
+	(lambda []
+		(set! $temp ($iter))
+		(set! $cond (if [null? $temp] false ($pred $temp)))
+
+		(while [and (not $cond) (not (null? $temp))]
+			(set! $temp ($iter))
+			(set! $cond (if [null? $temp] false ($pred $temp)))
+		)
+		$temp
+	)
+))
+
+(define MapIterator (lambda [$iter $proc]
+	(define $temp null)
+	(define $item null)
+	(lambda []
+		(set! $temp ($iter))
+		(set! $item (if [null? $temp] null ($proc $temp)))
+
+		(while [and (null? $item) (not (null? $temp))]
+			(set! $temp ($iter))
+			(set! $item (if [null? $temp] null ($proc $temp)))
+		)
+		$item
+	)
+))
+
+(define SequenceIterator (lambda $iterators
+	(define $temp null)
+	(define $iter null)
+	(define	Internal (lambda []
+		(cond	[(and (null? $iter) (null? $iterators))	null]
+				[(null? $iter)	(set! $iter (car $iterators))
+								(set! $iterators (cdr $iterators))
+								(Internal)]
+				[true
+					(set! $temp ($iter))
+					(if [null? $temp]
+						[block
+							(set! $iter null)
+							(Internal)
+						]
+						$temp
+					)
+				]
+		)
+	))
+	Internal
+))
+
+(define InterleaveIterator (lambda $iterators
+	(define $temp null)
+	(define $iter null)
+	(lambda []
+		(set! $temp null)
+		(if [null? $iter] (set! $iter $iterators))
+		(while [and (null? $temp) (not (null? $iter))]
+			(set! $temp [(car $iter)])
+			(set! $iter (cdr $iter))
+		)
+		$temp
+	)
+))
+
+
+#################### #################### #################### #################### ####################
+
+
+(define RunUnitTests (lambda []
+	(print)
+	(print "Empty Iterator:")
+	(Iterate (EmptyIterator) print)
+
+	(print)
+	(print "Range Iterator:")
+	(Iterate (RangeIterator 5 15) print)
+
+	(print)
+	(print "List Iterator:")
+	(Iterate (ListIterator `(a b c R T Q)) print)
+
+	(print)
+	(print "Filter Iterator:")
+	(Iterate
+		(FilterIterator
+			(RangeIterator 5 15)
+			(lambda [$n] [eq? 0 (% $n 2)])
+		)
+		print
+	)
+
+	(print)
+	(print "Map Iterator:")
+	(Iterate
+		(MapIterator
+			(RangeIterator 5 15)
+			(lambda [$n] (* 5 $n))
+		)
+		print
+	)
+
+	(print)
+	(print "Sequence Iterator:")
+	(Iterate
+		(SequenceIterator
+			(ListIterator `(a b c R T Q))
+			(RangeIterator 5 15)
+		)
+		print
+	)
+
+	(print)
+	(print "Interleave Iterator:")
+	(Iterate
+		(InterleaveIterator
+			(ListIterator `(a b c R T Q))
+			(RangeIterator 5 15)
+		)
+		print
+	)
+))
+
+(RunUnitTests)
+
+
+#################### #################### #################### #################### ####################
+
+(define export.Iterate			Iterate)
+(define export.EmptyIterator	EmptyIterator)
+(define export.RangeIterator	RangeIterator)
+(define export.ListIterator		ListIterator)
+(define export.RunUnitTests		RunUnitTests)
