@@ -1,0 +1,97 @@
+(require lang importAll)
+(require math importAll)
+(require context importAll)
+(require console importAll)
+(require fs importAll)
+(require table)
+
+
+# Создает контекст, куда должны записываться тесты
+# (Testing.Init)
+#   ->
+# (define @tests (table))
+# (define export.tests @tests)
+(define Init (macros []
+	`(block
+		(require table)
+		(define @tests (table.create))
+		(define export.tests @tests)
+	)
+))
+
+# Создает тест в контексте файла
+# (Testing.Test "TwoPlusTwo" (lambda []
+#     (Testing.AssertEqual 4 (+ 2 2))
+# ))
+#   ->
+# (table.set @tests "TwoPlusTwo" (lambda []
+#     (Testing.AssertEqual 4 (+ 2 2))
+# ))
+(define Test (macros $body
+	(define $name (car $body))
+	(define $func (cadr $body))
+	(list `table.set `@tests $name $func)
+))
+
+# Внутренний контекст тестов
+(define $result `pass)
+
+# Проходит по всем вложенным файлам рекурсивно, и вызывает тесты из них
+(define Run (lambda [$path]
+	(define $total 0)
+	(define $fails 0)
+	(each
+		(directory.read "." "test.*.brd" `AllDirectories)
+		(lambda [$file]
+			(define $module (eval (list require $file)))
+			(define $tests (table.get $module `tests))
+			(if [not-null? $tests]
+				[block
+					(define $localCount 0)
+					(define $localFails 0)
+					(print $file)
+					(table.each $tests (lambda [$name $function]
+						(set! $total (+ $total 1))
+						(set! $localCount (+ $localCount 1))
+						($function)
+						(if [neq? $result `pass]
+							[block
+								(print "    fail: " $name "-" $result)
+								(set! $fails (+ $fails 1))
+								(set! $localFails (+ $localFails 1))
+							]
+							[print "    pass: " $name]
+						)
+						(set! $result `pass)
+					))
+					(print "  results:")
+					(print "    pass:" (- $localCount $localFails))
+					(print "    fail:" $localFails)
+				]
+				[print]
+			)
+		)
+	)
+	(print)
+	(print "total tests:" $total)
+	(print "total  pass:" (- $total $fails))
+	(print "total  fail:" $fails)
+))
+
+(define Assert (lambda [$expression $message]
+	(if [not $expression]
+		[set! $result $message]
+	)
+))
+
+(define AssertEqual (lambda [$expression $expectation $message]
+	(if [neq? $expression $expectation]
+		[set! $result $message]
+	)
+))
+
+(define export.Init Init)
+(define export.Test Test)
+(define export.Run Run)
+(define export.Assert Assert)
+(define export.AssertEqual AssertEqual)
