@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.IO;
 
 namespace Bombardo.Core
@@ -37,17 +38,19 @@ namespace Bombardo.Core
 
             var option = ArgUtils.GetEnum<SearchOption>(mode, 3);
 
-            string[] dirs = null;
-            if (pattern == null) dirs = Directory.GetDirectories(directory);
-            else dirs                 = Directory.GetDirectories(directory, pattern.@string, option);
-
-            string[] files = null;
-            if (pattern == null) files = Directory.GetFiles(directory);
-            else files                 = Directory.GetFiles(directory, pattern.@string, option);
-
-            var elements                                                     = new Atom[dirs.Length + files.Length];
-            for (var i = 0; i < dirs.Length; i++) elements[i]                = Atom.CreateString(dirs[i]);
-            for (var i = 0; i < files.Length; i++) elements[i + dirs.Length] = Atom.CreateString(files[i]);
+            var paths = new List<string>();
+            paths.AddRange(pattern == null
+                ? Directory.GetDirectories(directory)
+                : Directory.GetDirectories(directory, pattern.@string, option));
+            paths.AddRange(pattern == null
+                ? Directory.GetFiles(directory)
+                : Directory.GetFiles(directory, pattern.@string, option));
+            // paths.Sort();
+            
+            var count = paths.Count;
+            var elements = new Atom[count];
+            for (var i = 0; i < count; i++)
+                elements[i] = Atom.CreateString(paths[i]);
 
             eval.Return(StructureUtils.List(elements));
         }
