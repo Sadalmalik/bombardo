@@ -97,25 +97,29 @@
 	# 1 создаём новый контейнер модуля
 	(define @module (CreateModule $path))
 
-	# 2 грузим модуль вместе с рекурсивными вызовами TryGetModule
-	(define $content (fs.load $path))
-	(define $head (car $content))
-
-	# 2.1 Если есть препроцессоры - применяем
-	(if [eq? `preprocess (car $head)]
-		[block
-			(define $preprocessors (ParsePreprocessors (cdr $head)))
-			(set! $content (PackApply $preprocessors (cdr $content)))
-		]
-		[define $preprocessors (cons DefaultPreprocess null)]
-	)
-	(set! $content (PackApply $preprocessors $content))
-
-	# 2.2 добавляем require в качестве исходной команды, доступной везде
+	# 2 добавляем require в качестве исходной команды, доступной везде
 	(table.set @module.context `require RequireModuleDirective)
 
-	# 2.3 исполняем само содержимое в контексте модуля
-	(evalEach @module.context $content)
+	# 3 грузим модуль вместе с рекурсивными вызовами TryGetModule
+	(define $content (fs.load $path))
+
+	(if [not-null? $content]
+		[block
+			# 3.1 Если есть препроцессоры - применяем их
+			(define $head (car $content))
+			(if [eq? `preprocess (car $head)]
+				[block
+					(define $preprocessors (ParsePreprocessors (cdr $head)))
+					(set! $content (PackApply $preprocessors (cdr $content)))
+				]
+				[define $preprocessors (cons DefaultPreprocess null)]
+			)
+			(set! $content (PackApply $preprocessors $content))
+
+			# 3.2 исполняем само содержимое в контексте модуля
+			(evalEach @module.context $content)
+		]
+	)
 
 	# 4 убираем модуль из стека и помечаем загруженным
 	(CompleteModule)

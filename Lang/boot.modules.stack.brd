@@ -15,12 +15,12 @@
 (define CreateModule (lambda [$path]
 	# Смотрю на это и думаю что можно сделать полноценный JSON через специальный макрос!
 	(define @module (table.create
-		`name (fs.path.getFileName $path)
-		`path $path
-		`folder (fs.path.getDirectoryName $path)
-		`status `loading
-		`context [table.create
-			`export (table.create)
+		"name" (fs.path.getFileName $path)
+		"path" $path
+		"folder" (fs.path.getDirectoryName $path)
+		"status" `loading
+		"context" [table.create
+			"export" (table.create)
 		]
 	))
 	(table.set $modules $path @module)

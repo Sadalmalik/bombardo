@@ -1,0 +1,111 @@
+(require lang importAll)
+(require math importAll)
+(require context importAll)
+(require console importAll)
+(require string)
+
+#################### #################### #################### #################### ####################
+
+# Check is symbol ends with ?
+(define variable? (lambda ($sym)
+    (if [symbol? $sym]
+        [block
+            (define $text (symbolName $sym))
+            (and    (string.endsWith? $text "?")
+                    (not (string.endsWith? $text "??")))
+        ]
+        false
+    )
+))
+
+(define segment? (lambda ($sym)
+    (and (symbol? $sym)
+         (string.endsWith? (symbolName $sym) "??"))
+))
+
+(define any? (lambda (sym)
+    (eq? sym `_)
+))
+
+(define anySegment? (lambda (sym)
+    (eq? sym `__)
+))
+
+(define getType (lambda [$sym]
+    (cond
+        [(variable? $sym) `variable]
+        [(segment? $sym) `segment]
+        [(any? $sym) `any]
+        [(anySegment? $sym) `anySegment]
+    )
+))
+
+
+# Add value to frame
+(define ExtendFrame (lambda [$frame $key $value]
+    (cons (cons $key $value) $frame)
+))
+
+# Get value from frame
+(define    LookUpFrame (lambda ($frame $key)
+    (cond
+        [(null? $frame)                                      null]
+        [(eq? $key (caar $frame))                   (cdar $frame)]
+        [true                     (LookUpFrame (cdr $frame) $key)]
+    )
+))
+
+# Add value to frame, if it not in frame
+# Otherwise call matching with stored value
+# It very usefull for patterns merging
+(define TryExtendFrame (lambda ($frame $key $value)
+    (define $found (if [not-null? $frame]
+        (LookUpFrame $frame $key)
+        null
+    ))
+    (if [null? $found]
+        [ExtendFrame $frame $key $value]
+        [Match $found $value $frame]
+    )
+))
+
+# Main matching algorythm
+# Checks if pattern matching given structure
+# If match is successful - returns list of pairs (variable . value)
+# If match is failed - returns `failed
+(define Match (lambda ($pat $val $frame)
+    (cond
+        [(eq? $frame `failed)            `failed]
+        [(and (pair? $pat) (pair? $val))
+            (set! $frame (Match (car $pat) (car $val) $frame))
+            (set! $frame (Match (cdr $pat) (cdr $val) $frame))
+            $frame
+        ]
+        [(variable? $pat) (TryExtendFrame $frame $pat $val)]
+        [(variable? $val) (TryExtendFrame $frame $val $pat)]
+        [(eq? $pat $val)   $frame]
+        [true             `failed]
+    )
+))
+
+
+# Creates new expression via inserting frame variables into pattern
+(define Instantiate (lambda ($pat $frame)
+    (cond
+        [(pair? $pat)
+            (cons
+                (Instantiate (car $pat) $frame)
+                (Instantiate (cdr $pat) $frame))
+        ]
+        [(variable? $pat)
+            (Instantiate (LookUpFrame $frame $pat) $frame)
+        ]
+        [true $pat]
+    )
+))
+
+#################### #################### #################### #################### ####################
+
+(define export.variable?    variable?)
+(define export.Match        Match)
+(define export.Instantiate  Instantiate)

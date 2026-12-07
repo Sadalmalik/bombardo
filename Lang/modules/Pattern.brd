@@ -1,187 +1,133 @@
 (require lang importAll)
+(require math importAll)
 (require context importAll)
 (require console importAll)
-(require table)
 (require string)
 
+#################### #################### #################### #################### ####################
 
-
-# Debug mode
-(define @print nope)
-(define SetDebugMode (lambda [$flag]
-	[set! @print (if $flag print nope)]
+(define variable? (lambda ($sym)
+    (and (symbol? $sym)
+         (string.endsWith? (symbolName $sym) "?"))
 ))
 
-
-
-# Check is symbol ends with ?
-(define variable? (lambda (sym)
-	(if [symbol? sym]
-		[string.endsWith? (symbolName sym) "?"]
-		false)
+(define segment? (lambda ($sym)
+    (and (symbol? $sym)
+         (string.endsWith? (symbolName $sym) "??"))
 ))
 
-
-
-# Add value to frame
-(define ExtendFrame (lambda [$frame $key $value]
-	(table.set $frame $key $value)
+(define anything? (lambda (sym)
+    (eq? sym `_)
 ))
 
-
-
-# Get value from frame
-(define	LookUpFrame (lambda ($frame $key)
-	(table.get $frame $key)
+(define anySegment? (lambda (sym)
+    (eq? sym `__)
 ))
 
-
-
-# Add value to frame, if it not in frame
-# Otherwise call matching with stored value
-# It very usefull for patterns merging
-(define	TryExtendFrame (lambda ($frame $key $value)
-	(define $found (LookUpFrame $frame $key))
-	(if [null? $found]
-		[ExtendFrame $frame $key $value]
-		[Match $found $value $frame]
-	)
-	$frame
+(define TryExtendFrame (lambda ($frame $key $value)
+    (define $found (if [not-null? $frame]
+        (LookUpFrame $frame $key)
+        null
+    ))
+    (if [null? $found]
+        [cons (cons $key $value) $frame]
+        [Match $found $value $frame]
+    )
 ))
 
-
+(define LookUpFrame (lambda ($frame $key)
+    (cond
+        [(null? $frame) null]
+        [(eq? $key (caar $frame)) (cdar $frame)]
+        [true (LookUpFrame (cdr $frame) $key)]
+    )
+))
 
 # Main matching algorythm
-# Checks if pattern matching given structure and returns table with variables values
+# Checks if pattern matching given structure
+# If match is successful - returns list of pairs (variable . value)
+# If match is failed - returns `failed
+# Supports:
+#   variables - symbol with ? - matching with single element
+#   variadics - symbol with ?? - matching with list slice
+#   anything - symbol _ - match with anything
+#   any variadic - symbol __ (double _) - matching with any slice of list
+# Variadics are greedy:
+#   There are can be only one effective variadic in list pattern
+#   Rest will get only 1 element each
 (define Match (lambda ($pat $val $frame)
-	(if (null? $frame)
-		(set! $frame (table.create `success true)))
-	(cond
-		[(eq? $frame.success false) $frame]
-		[(and (pair? $pat) (pair? $val))
-			(@print "Match tree: " $pat $val)
-			(Match
-				(car $pat)
-				(car $val)
-				(Match
-					(cdr $pat)
-					(cdr $val)
-					$frame))
-		]
-		[(variable? $pat)
-			(@print "Match variable: " $pat $val)
-			(TryExtendFrame $frame $pat $val)
-		]
-		[true
-			(@print "Match constants: " $pat $val)
-			(if [neq? $pat $val]
-				[set! $frame.success false])
-			$frame
-		]
-	)
+    (cond
+        [(eq? $frame `failed) `failed]
+        [(pair? $pat) (cond
+            [(not (pair? $val)) `failed]
+            [(segment? (car $pat))
+                (define $slice [slice $val (- (length $val) (length $pat) -1)])
+                (set! $frame (TryExtendFrame $frame (car $pat) (car $slice)))
+                (set! $frame (Match (cdr $pat) (cdr $slice) $frame))
+                $frame]
+            [(anySegment? (car $pat))
+                (define $slice [slice $val (- (length $val) (length $pat) -1)])
+                (set! $frame (Match (cdr $pat) (cdr $slice) $frame))
+                $frame]
+            [(anything? (car $pat))
+                (Match (cdr $pat) (cdr $val) $frame)]
+            [true
+                (set! $frame (Match (car $pat) (car $val) $frame))
+                (set! $frame (Match (cdr $pat) (cdr $val) $frame))
+                $frame]
+        )]
+        [(anything? $pat) $frame]
+        [(variable? $pat) (TryExtendFrame $frame $pat $val)]
+        [(variable? $val) (TryExtendFrame $frame $val $pat)]
+        [(eq? $pat $val) $frame]
+        [true `failed]
+    )
 ))
-
-
 
 # Creates new expression via inserting frame variables into pattern
-(define Instantiate (lambda ($pat $frame)
-	(cond
-		[(pair? $pat)
-			(cons
-				(Instantiate (car $pat) $frame)
-				(Instantiate (cdr $pat) $frame))
-		]
-		[(variable? $pat)
-			(Instantiate (LookUpFrame $frame $pat) $frame)
-		]
-		[true $pat]
-	)
+(define Instantiate (lambda ($pat $frame $stack)
+    (define $var (if [pair? $pat] (car $pat) null))
+    (cond
+        [(and (not-null? $var) (not-null? $stack) (contains? $stack $var))
+            `failed]
+        [(segment? $var)
+            (define $supStack (cons $var $stack))
+            (define $list (Instantiate (LookUpFrame $frame $var) $frame $supStack))
+            (define $tail (Instantiate (cdr $pat) $frame $supStack))
+            (cond
+                [(eq? $list `failed) `failed]
+                [(eq? $tail `failed) `failed]
+                [true
+                    (if [not-null? $list]
+                        [set-cdr! (end $list) $tail]
+                        [set! $list $tail])
+                    $list]
+            )]
+        [(anySegment? $var)
+            (Instantiate (cdr $pat) $frame $stack)]
+        [(pair? $pat)
+            (define $head (Instantiate (car $pat) $frame $stack))
+            (define $tail (Instantiate (cdr $pat) $frame $stack))
+            (if [or (eq? $head `failed) (eq? $tail `failed)]
+                `failed
+                (cons $head $tail)
+            )
+        ]
+        [(variable? $pat)
+            (Instantiate (LookUpFrame $frame $pat) $frame (cons $pat $stack))
+        ]
+        [(anything? $pat)
+            null]
+        [true
+            $pat]
+    )
 ))
 
+#################### #################### #################### #################### ####################
 
-
-# Unit tests
-(define UnitTest (lambda [$pattern $expression $expected]
-	(print "pattern:" $pattern)
-	(print "expression:" $expression)
-	(print "expect:" $expected)
-	(define $result (Match $pattern $expression))
-	(print "result:"
-		(if [not-null? $result]
-			[table.pairs $result]
-			null
-		)
-	)
-	(print)
-))
-
-
-(define UnitTests (lambda []
-	[UnitTest
-		`constant
-		`constant
-		`( ( "success" . true ) )]
-
-	[UnitTest
-		`(constant expression)
-		`(constant expression)
-		`( ( "success" . true ) )]
-
-	[UnitTest
-		`question?
-		`result
-		`( ( "success" . true ) ( "question?" . result ) )]
-	
-	[UnitTest
-		`(extra expression what? (test where?))
-		`(extra expression ultra (test inside))
-		`( ( "success" . true ) (what? . ultra) (where? . inside) )]
-		
-	[UnitTest
-		`(unconsistent what?)
-		`(wrong pattern)
-		`( ( "success" . false ) )]
-
-	[UnitTest
-		`(+ 45 77)
-		`(+ 45 77)
-		`( ( "success" . true ) )]
-		
-	[UnitTest
-		`(+ 45 77)
-		`(- 45 77)
-		`( ( "success" . false ) )]
-		
-	[UnitTest
-		`(+ 45 77)
-		`(+ 45 99)
-		`( ( "success" . false ) )]
-		
-	[UnitTest
-		`(x? a y?)
-		`(u a z)
-		`( ( "success" . true ) ( "y?" . z ) ( "x?" . u ) )]
-
-	[UnitTest
-		`(x? a x?)
-		`(u a z)
-		`( ( "success" . false ) )]
-		
-	[UnitTest
-		`(x? a (r x?))
-		`(u a (r u))
-		`( ( "success" . true ) (x? . u) )]
-
-	[UnitTest
-		`(x? a (r x?))
-		`(u a (r z))
-		`( ( "success" . false ) )]
-))
-
-(define export.variable?	variable?)
-(define export.SetDebugMode	SetDebugMode)
-(define export.Match		Match)
-(define export.Instantiate	Instantiate)
-(define export.UnitTests	UnitTests)
-
-
+(define export.variable?    variable?)
+(define export.anything?    anything?)
+(define export.segment?     segment?)
+(define export.anySegment?  anySegment?)
+(define export.Match        Match)
+(define export.Instantiate  Instantiate)

@@ -56,7 +56,10 @@
 						($function)
 						(if [neq? $result `pass]
 							[block
-								(print "    fail: " $name "-" $result)
+								(if [not-null? $result]
+									(print "    fail: " $name "---" $result)
+									(print "    fail: " $name)
+								)
 								(set! $fails (+ $fails 1))
 								(set! $localFails (+ $localFails 1))
 							]
@@ -67,6 +70,7 @@
 					(print "  results:")
 					(print "    pass:" (- $localCount $localFails))
 					(print "    fail:" $localFails)
+					(print)
 				]
 				[print]
 			)
@@ -74,8 +78,8 @@
 	)
 	(print)
 	(print "total tests:" $total)
-	(print "total  pass:" (- $total $fails))
-	(print "total  fail:" $fails)
+	(print "       pass:" (- $total $fails))
+	(print "       fail:" $fails)
 ))
 
 (define Assert (lambda [$expression $message]

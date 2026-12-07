@@ -1,0 +1,38 @@
+(require lang importAll)
+(require context importAll)
+(require console importAll)
+(require table)
+(require Testing)
+(require PatternLite as pattern)
+
+
+(define TestMatch (lambda [$pattern $variable $expected $message]
+    (lambda []
+        (define $result (pattern.Match $pattern $variable))
+        (Testing.AssertEqual $expected $result $message)
+    )
+))
+
+
+(Testing.Init)
+
+# Matching
+(Testing.Test "Constants"                           [TestMatch  `constant                               `constant                                                                     null  ])
+(Testing.Test "Constant expressions"                [TestMatch  `(constant expression)                  `(constant expression)                                                        null  ])
+(Testing.Test "Different constants"                 [TestMatch  `constant                               `something                                                                 `failed  ])
+(Testing.Test "Different expressions"               [TestMatch  `(constant expression)                  `(another constant expression)                                             `failed  ])
+(Testing.Test "Match variable"                      [TestMatch  `question?                              `result                                                `( ( question? . result ) )  ])
+(Testing.Test "Match variable reverse"              [TestMatch  `result                                 `question?                                             `( ( question? . result ) )  ])
+(Testing.Test "Match subexpressions"                [TestMatch  `(extra expression what? (test where?)) `(extra expression ultra (test inside))     `( (where? . inside) (what? . ultra) )  ])
+(Testing.Test "Match subvariables #1"               [TestMatch  `(sub matching x? x?)                   `(sub matching (test y?) (test value))          `( (y? . value) (x? . (test y?)) )  ])
+(Testing.Test "Match subvariables #2"               [TestMatch  `(sub matching x? (test value))         `(sub matching (test y?) x?)                    `( (y? . value) (x? . (test y?)) )  ])
+(Testing.Test "Match wrong expression"              [TestMatch  `(unconsistent what?)                   `(wrong pattern)                                                           `failed  ])
+(Testing.Test "Match symmetric"                     [TestMatch  `(x? symmetric pattern)                 `(pattern symmetric x?)                                      `( ( x? . pattern ) )  ])
+(Testing.Test "Match assymmetric"                   [TestMatch  `(x? assymmetric pattern)               `(this asysymmetric x?)                                                    `failed  ])
+(Testing.Test "Match math expression #1"            [TestMatch  `(+ 45 77)                              `(+ 45 77)                                                                    null  ])
+(Testing.Test "Match math expression #2"            [TestMatch  `(+ 45 77)                              `(- 45 77)                                                                 `failed  ])
+(Testing.Test "Match math expression #3"            [TestMatch  `(+ 45 77)                              `(+ 45 99)                                                                 `failed  ])
+(Testing.Test "Match two Variables #1"              [TestMatch  `(x? a y?)                              `(u a z)                                                `( ( y? . z ) ( x? . u ) )  ])
+(Testing.Test "Match two Variables #2"              [TestMatch  `(x? a x?)                              `(u a z)                                                                   `failed  ])
+(Testing.Test "Match variable in subexpression #1"  [TestMatch  `(x? a (r x?))                          `(u a (r u))                                                         `( (x? . u) )  ])
+(Testing.Test "Match variable in subexpression #2"  [TestMatch  `(x? a (r x?))                          `(u a (r z))                                                               `failed  ])
