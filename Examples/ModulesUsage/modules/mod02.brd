@@ -1,0 +1,6 @@
+(require context importAll)
+(require console importAll)
+
+(print "Module 02 loaded")
+
+(define export.value "This is content from Module 02")

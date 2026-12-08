@@ -1,0 +1,13 @@
+﻿(require lang importAll)
+(require context importAll)
+
+(define delay (macros [expression]
+	(list `lambda `() expression)
+))
+
+(define force (macros [delayed]
+	(list delayed)
+))
+
+(define export.delay delay)
+(define export.force force)

@@ -1,0 +1,10 @@
+(require context importAll)
+(require console importAll)
+
+(require mod01)
+(require mod02)
+(require mod03)
+
+(print mod01.value)
+(print mod02.value)
+(print mod03.value)

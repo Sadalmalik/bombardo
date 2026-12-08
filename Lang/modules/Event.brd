@@ -1,4 +1,6 @@
-﻿(require "Class")
+﻿(require lang importAll)
+(require context importAll)
+(require Class)
 
 (define Event (Class []
 	(define $actions null)
@@ -12,4 +14,4 @@
 	))
 ))
 
-(define module Event)
+(define export Event)
