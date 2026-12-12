@@ -8,4 +8,4 @@ Lang/*.exe
 Lang/*.dll
 
 # ignore test folder
-Test
+# Test
